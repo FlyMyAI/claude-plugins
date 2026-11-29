@@ -2,17 +2,17 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.9.1"
+  version: "2.10.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.9.1 (2026-11-27). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.10.0 (2026-11-30). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
 > `/skill.md` = `/AGENTS.md`.
-> Remote Agents MCP `0.7.0-rc.113`; Python SDK `1.2.0rc29`.
+> Remote Agents MCP `0.7.0-rc.114`; Python SDK `1.2.0rc29`.
 
 ## Start here - verify FlyMyAI or recover
 
@@ -70,20 +70,20 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`),
    a public template (`set_agent_public`), a subagent of a lead, or a product
    deployment.
-11. Media: `recommend_model` (compact summary cards, paginated), `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
+11. Media: `recommend_model` (compact cards, paginated), `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
 
 | Section | Docs |
 | --- | --- |
 | Start here | https://docs.flymy.ai/agents/guides/connect-your-agent |
 | Tools and connections | https://docs.flymy.ai/agents/concepts/tools |
 | Resource sets | https://docs.flymy.ai/agents/guides/mcp-resource-sets |
-| Detailed agent workflows | https://docs.flymy.ai/agents/guides/agent-workflows |
+| Agent workflows | https://docs.flymy.ai/agents/guides/agent-workflows |
 | Every MCP tool | https://docs.flymy.ai/agents/guides/agent-gateway-reference |
 | Embedded and resale | https://docs.flymy.ai/agents/guides/embedded-resale |
 | Browser Use | https://docs.flymy.ai/mcp/browser-use |
 | DeepWiki | https://docs.flymy.ai/mcp/deepwiki-public |
 | Instant connectors | https://docs.flymy.ai/agents/guides/instant |
-| NASA EONET categories and sources | https://docs.flymy.ai/mcp/nasa-eonet-public |
+| NASA EONET | https://docs.flymy.ai/mcp/nasa-eonet-public |
 | Your own model on GPU | https://docs.flymy.ai/cli/intro |
 
 ## Tools and connections
@@ -111,8 +111,8 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
    (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the
    same toolkit keep working.
 
-Search rows also carry `ready`, `access`, `price` and 7-day `health`: prefer a
-ready, healthy row and quote `price` before a paid call.
+Search rows also carry `price` and 7-day `health`: prefer a ready, healthy row
+and quote `price` before a paid call.
 
 ```text
 search_tools({"query":"telegram list dialogs"})
@@ -121,16 +121,16 @@ execute_tool({"tool":"telegram","action":"telegram_list_dialogs",
   "arguments":{"query":"FlyMyAI"},"operation_key":"telegram-dialogs-<uuid>"})
 ```
 
-Use `arguments`; `params` or `input` returns HTTP 400.
-`outcome=rejected` means a refusal before any effect (arguments, setup,
-provider): fix the call and send it with a new `operation_key`. `outcome=unknown` means it may have taken effect:
-reconcile, never repeat automatically.
+Use `arguments` (`params` or `input` get HTTP 400). `outcome=rejected`: refused
+before any effect (arguments, setup, provider); fix the call, send it with a new
+`operation_key`. `outcome=unknown`: it may have taken effect; reconcile, never
+repeat automatically.
 
-Without MCP tool calls, POST
-`{"tool":"system-utils","action":"search_tools","arguments":{"query":"...","limit":20}}`
-and then `get_tool_schemas` (at most 10 runtime names) to
+Without MCP, POST
+`{"tool":"system-utils","action":"search_tools","arguments":{"query":"...","limit":20}}`,
+then `get_tool_schemas` (up to 10 runtime names), to
 `$FLYMYAI_AGENTS_API_ROOT/custom-tools/call/` with `X-API-KEY`; read
-`result.schemas[runtime_name].request_schema` and use the search row's `module` and `action` for dispatch.
+`result.schemas[runtime_name].request_schema`; dispatch with the row's `module` and `action`.
 
 ### Personal default - one account, no MCP resource-set setup
 
@@ -242,9 +242,9 @@ get_model_schema({"endpoint_id":"flymyai/nano-banana"})
 run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"}})
 ```
 
-`recommend_model` returns compact summary cards by default (`limit` 1-25, default 5;
-`offset`, `category`, `max_price_usd`; `detail:"full"` for inline schemas). Call
-`get_model_schema` for exact input parameters and `get_pricing` to quote a run first;
+`recommend_model` returns compact cards by default (`limit` 1-25, default 5;
+`offset`, `category`, `max_price_usd`; `detail:"full"` for inline schemas).
+`get_model_schema` gives exact inputs; `get_pricing` quotes a run first;
 `flymyai_models` and `list_media_models` paginate the catalog (`limit`, `offset`, `category`). REST
 `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key) gives each public
 model a `price` (`run_price`, or usage-based `rates`, `tokens`, `run_time`).
@@ -269,9 +269,9 @@ gives the contract revision, `contracts/<revision>/` its schema and price; POST
 and 1-12 reference files (up to 9 images, 3 audio clips; upload each with
 `POST /api/v1/agents/files/`, pass its `artifact`), priced by video length.
 `flymyai/deepseek-v4-1-flash-1017`: native chat with `tools` and an explicit
-`max_tokens`, priced per token (cached input lower), one answer, no streaming.
-Without a running instance a call waits `queued`: keep reading it, never resend. `flymyai/deepseek-v4_1-flash` is a
-different, older route. Guide: https://docs.flymy.ai/api/model-proxy
+`max_tokens`, priced per token (cached input lower), one answer, no streaming;
+with no running instance a call waits `queued`: keep reading, never resend
+(`flymyai/deepseek-v4_1-flash` is an older route). Guide: https://docs.flymy.ai/api/model-proxy
 
 Model REST inputs are model-specific `multipart/form-data`, not JSON; read
 `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From
@@ -348,10 +348,14 @@ freezes agents; `client.compilations` manages versions; scheduling is REST/MCP.
 ### Native events
 
 `triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts the
-Live version on Granola or Telegram Bot events (`triggers_v1_catalog`); Granola
-needs `scopes`. Read `source.status`; `triggers_v1_activate` recovers it;
-`projects_get` lists them in `triggers`. Payload:
-`trigger.webhook`. https://docs.flymy.ai/agents/guides/native-events
+Live version on Granola, Telegram Bot or Slack Bot events (`triggers_v1_catalog`:
+`setup`, `filter_fields`; Slack: `chat_refs`/`actor_refs`); Granola needs
+`scopes`. Read `source.status`; `triggers_v1_activate` recovers it;
+`projects_get` lists them in `triggers`. Payload: `trigger.webhook`;
+a chat's `message.reply` (add `text`) answers in place: attach that connection;
+versions frozen before 2026-11-30 lack it.
+`follow`: one run per thread or DM.
+https://docs.flymy.ai/agents/guides/native-events
 
 ## Subagents - a lead runs your other agents
 
@@ -412,7 +416,7 @@ Fork/adapt/freeze: `copy_agent`; a lead brings its subagents.
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
 Briefs: https://flymy.ai/templates/ - read template.txt; own connections, 0%
 template markup; choose scope and budget first. Responsive Browser Lab reports
-only the viewports it checked; BrowserStack Device Lab needs your own provider
+only viewports it checked; BrowserStack Device Lab needs your own provider
 account. PromptLinks: a website in, link targets out. Genjutsu Studio: a video and
 1-4 photos in, the same moves with your characters out.
 Akta prompts/tools: https://flymy.ai/vc/ - review before running.
@@ -531,10 +535,9 @@ Never print, echo, or read back credentials or the environment (`env`,
   persist returned IDs, reconcile a lost response by bounded reads, and report
   an unknown outcome instead of cloning.
 
-An explicitly invalid API key is refused at MCP initialization with 401, before
-a session opens. Create a key at https://app.flymy.ai/developers or sign in with
-OAuth. Headless OAuth authorization codes last 5 minutes and remain single-use
-and PKCE-bound.
+An invalid API key gets 401 at MCP initialization, before a session opens:
+create a new key or sign in with OAuth (headless codes last 5 minutes,
+single-use and PKCE-bound).
 
 403 is a key or balance problem (Agents also use 402 for balance); read the body.
 Direct tool calls (`execute_tool`, REST, compiled and scheduled runs) are charged
