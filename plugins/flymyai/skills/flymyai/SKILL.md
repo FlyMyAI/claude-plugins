@@ -2,17 +2,17 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.9.3"
+  version: "2.10.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.9.3 (2026-11-30). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.10.0 (2026-11-30). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
 > `/skill.md` = `/AGENTS.md`.
-> Remote Agents MCP `0.7.0-rc.114`; Python SDK `1.2.0rc29`.
+> Remote Agents MCP `0.7.0-rc.115`; Python SDK `1.2.0rc29`.
 
 ## Start here - verify FlyMyAI or recover
 
@@ -70,7 +70,7 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`),
    a public template (`set_agent_public`), a subagent of a lead, or a product
    deployment.
-11. Media: `recommend_model` (compact summary cards, paginated), `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
+11. Media: `recommend_model` (summary cards, paginated), `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
 
 | Section | Docs |
 | --- | --- |
@@ -373,9 +373,9 @@ Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone**;
 private resources/budget, no data/chats/connections. `projects_share` publishes it, saved or not (chats/files too);
 `projects_copy` copies a link or `official` template (`setup.chat`); a public project's
 copy brings saved versions (or agents as is), files, `examples/`, no schedules.
-A new project's agent hands every task to a helper. Save it all at once: REST
-`POST /api/v1/agents/projects/<id>/save/`; `POST .../compilations/<id>/repin/`
-moves a version onto its helpers' current versions.
+A new project's agent hands every task to a helper. `projects_save` saves its
+version, helpers first; on `contract_required` ask inputs/outputs (offer
+`suggestions`; null = none). A public project's `api` lists them.
 `apps_plan` / `apps_apply` update; poll `apps_status`. Inspect: `projects_list`,
 `projects_get`, `projects_errors`; pause/resume: `projects_stop`, `projects_start`.
 Edit: `projects_rename`, `projects_set_budget`, `projects_delete`; confirm deletion.
