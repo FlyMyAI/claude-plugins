@@ -2,17 +2,17 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.1"
+  version: "2.11.2"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.1 (2026-12-02). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.2 (2026-12-02). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
 > `/skill.md` = `/AGENTS.md`.
-> Remote Agents MCP `0.7.0-rc.116`; Python SDK `1.2.0rc29`.
+> Remote Agents MCP `0.7.0-rc.116`; Python SDK `1.2.0rc31`.
 
 ## Start here - verify FlyMyAI or recover
 
@@ -70,7 +70,7 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`),
    a public template (`set_agent_public`), a subagent of a lead, or a product
    deployment.
-11. Media: `recommend_model` (summary cards, paginated), `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
+11. Media: `recommend_model`, `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
 
 | Section | Docs |
 | --- | --- |
@@ -242,10 +242,10 @@ get_model_schema({"endpoint_id":"flymyai/nano-banana"})
 run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"}})
 ```
 
-`recommend_model` returns compact summary cards by default (`limit` 1-25, default 5;
+`recommend_model` returns summary cards by default (`limit` 1-25, default 5;
 `offset`, `category`, `max_price_usd`; `detail:"full"` for inline schemas). Call
 `get_model_schema` for exact input parameters and `get_pricing` to quote a run first;
-`flymyai_models` and `list_media_models` paginate the catalog (`limit`, `offset`, `category`). REST
+`flymyai_models` and `list_media_models` paginate the catalog. REST
 `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key) gives each public
 model a `price` (`run_price`, or usage-based `rates`, `tokens`, `run_time`).
 Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`,
@@ -265,7 +265,7 @@ Native models keep their own input and output via the model-proxy API
 (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>`
 gives the contract revision, `contracts/<revision>/` its schema and price; POST
 `operations/` with your own `Idempotency-Key`, then GET the operation).
-`flymyai/minimax-h3-ref2va` (MiniMax H3): a 5 or 10 s video with sound from a prompt
+`flymyai/minimax-h3-ref2va`: a 5 or 10 s video with sound from a prompt
 and 1-12 reference files (up to 9 images, 3 audio clips; upload each with
 `POST /api/v1/agents/files/`, pass its `artifact`), priced by video length.
 `flymyai/deepseek-v4-1-flash-1017`: native chat with `tools` and an explicit
@@ -313,7 +313,9 @@ idempotency identity. SDK `runs.append_message` retries with `idempotency_key`:
 https://docs.flymy.ai/agents/sdk/python#follow-up
 
 Define `input_schema` and matching `{{ placeholders }}` in `user_prompt`; pass
-fresh `variables` on later runs. Freeze takes the execution ID and optional
+fresh `variables` on later runs. A file input takes a public https link,
+`client.files.upload(path).url` or an `upload_file` link; no other signed link.
+Freeze takes the execution ID and optional
 `guidance` (up to 20,000 characters); return its `compilation.id`,
 `instruction_md`, schemas, frozen test and integration code. A completed frozen
 test is ready to publish; do not freeze it again.
@@ -333,8 +335,8 @@ version and schedules use the live version (`list_compilations`, `is_live=true`)
 A version keeps its `engine`, model, effort, web search, tools and skills (`pins`):
 `update_agent` on an agent with a live version answers `new_version` (not live).
 A removed tool stops in every version at once (no new version).
-`list_agent_versions(agent_id, limit?, cursor?)` (Python
-`client.compilations.list_versions`) lists versions newest first with
+`list_agent_versions(agent_id, limit?, cursor?)`
+(`client.compilations.list_versions`) lists versions newest first with
 `next_cursor`; `get_compilation` opens one. Revoke retained browser media consent
 with `update_compilation`, `browser_media_consent:{"purposes":[]}`.
 `upload_agent_file` attaches a file up to 1 MiB; a retry with its `operation_key`
@@ -532,9 +534,8 @@ Never print, echo, or read back credentials or the environment (`env`,
   an unknown outcome instead of cloning.
 
 An explicitly invalid API key is refused at MCP initialization with 401, before
-a session opens. Create a key at https://app.flymy.ai/developers or sign in with
-OAuth. Headless OAuth authorization codes last 5 minutes and remain single-use
-and PKCE-bound.
+a session opens. Create a key or sign in with OAuth. Headless OAuth
+authorization codes last 5 minutes and remain single-use and PKCE-bound.
 
 403 is a key or balance problem (Agents also use 402 for balance); read the body.
 Direct tool calls (`execute_tool`, REST, compiled and scheduled runs) are charged
