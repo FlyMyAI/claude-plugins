@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.4"
+  version: "2.11.5"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.4 (2026-12-04). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.5 (2026-12-04). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -400,7 +400,7 @@ owner/editor publish beside the live version (`publish: false`, live
 `base_version`, give `page_url`), live only on "and update current version";
 others clone. Sites: `publish_site`, `share_site`, `invite_to_site`,
 `get_site_usage` (the owner's sponsor pool or consenting visitors pay, under
-caps you set). A site and an artifact each have one link, their `url`
+caps you set; with `then: stop` the pool pays signed-in visitors too). A site and an artifact each have one link, their `url`
 (`https://app.flymy.ai/sites/<id>`, `/artifacts/<id>`): you and invited people
 always, anyone while `share_site` / `share_artifact` has it on; a link visitor
 gets the page, never other versions, the file list or history. An artifact's
