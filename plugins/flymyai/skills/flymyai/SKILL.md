@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.5"
+  version: "2.11.6"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.5 (2026-12-04). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.6 (2026-12-04). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -399,28 +399,23 @@ add these things to the artifact: ..." call `get_artifact` and follow `next`:
 owner/editor publish beside the live version (`publish: false`, live
 `base_version`, give `page_url`), live only on "and update current version";
 others clone. Sites: `publish_site`, `share_site`, `invite_to_site`,
-`get_site_usage` (the owner's sponsor pool or consenting visitors pay, under
-caps you set; with `then: stop` the pool pays signed-in visitors too). A site and an artifact each have one link, their `url`
-(`https://app.flymy.ai/sites/<id>`, `/artifacts/<id>`): you and invited people
-always, anyone while `share_site` / `share_artifact` has it on; a link visitor
-gets the page, never other versions, the file list or history. An artifact's
-live files are reachable; a copy holds all. Older `/a/` and `/artifacts/s/` links
-stop later. Details: https://docs.flymy.ai/agents/guides/artifacts
+`get_site_usage` (sponsor pool or consenting visitors pay within caps; `then: stop`
+covers signed-in visitors too). Each site/artifact has one link (`url`:
+`/sites/<id>`, `/artifacts/<id>`): owner and invitees always, anyone while sharing
+is on (page only, never versions/files/history; live artifact files stay reachable;
+copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 
 ## Templates
 
-Only on request: `set_agent_public` (`preview`: auto or via `update_agent`).
-Fork/adapt/freeze: `copy_agent`; a lead brings its subagents.
+Only on request: `set_agent_public` (`preview`: auto or `update_agent`).
+Fork/adapt/freeze: `copy_agent` (lead brings subagents).
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-The media page has a before-and-after slider for FlyMy Jitsu. Light and HD recast
-one person in a clip using photos of a consenting adult. Generate starts a paid
-run on the signed-in account. HD offers 480p, 720p and 1080p.
-Briefs: https://flymy.ai/templates/ - read template.txt; own connections, 0%
-template markup; choose scope and budget first. Responsive Browser Lab reports
-only the viewports it checked; BrowserStack Device Lab needs your own provider
-account. PromptLinks: a website in, link targets out. Genjutsu Studio: a video and
-1-4 photos in, the same moves with your characters out.
-Akta prompts/tools: https://flymy.ai/vc/ - review before running.
+- FlyJitsu slider; FlyJitsu and FlyJitsu HD (480p/720p/1080p) recast one person
+using photos of a consenting adult; Generate runs paid on your account.
+Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template
+markup; pick scope and budget first. PromptLinks: site in, link targets out.
+FlyJitsu: 4-30 s video + 1-8 photos -> 1080p recast with sound.
+Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
 
