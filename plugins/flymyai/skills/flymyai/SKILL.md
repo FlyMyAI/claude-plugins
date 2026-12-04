@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.3"
+  version: "2.11.4"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.3 (2026-12-03). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.4 (2026-12-04). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -412,6 +412,9 @@ stop later. Details: https://docs.flymy.ai/agents/guides/artifacts
 Only on request: `set_agent_public` (`preview`: auto or via `update_agent`).
 Fork/adapt/freeze: `copy_agent`; a lead brings its subagents.
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
+The media page has a before-and-after slider for FlyMy Jitsu. Light and HD recast
+one person in a clip using photos of a consenting adult. Generate starts a paid
+run on the signed-in account. HD offers 480p, 720p and 1080p.
 Briefs: https://flymy.ai/templates/ - read template.txt; own connections, 0%
 template markup; choose scope and budget first. Responsive Browser Lab reports
 only the viewports it checked; BrowserStack Device Lab needs your own provider
