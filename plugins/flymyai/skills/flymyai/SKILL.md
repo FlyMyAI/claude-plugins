@@ -2,17 +2,17 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.6"
+  version: "2.11.7"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.6 (2026-12-04). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.7 (2026-12-06). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
 > `/skill.md` = `/AGENTS.md`.
-> Remote Agents MCP `0.7.0-rc.116`; Python SDK `1.2.0rc31`.
+> Remote Agents MCP `0.7.0-rc.118`; Python SDK `1.2.0rc31`.
 
 ## Start here - verify FlyMyAI or recover
 
@@ -414,7 +414,7 @@ Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templa
 using photos of a consenting adult; Generate runs paid on your account.
 Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template
 markup; pick scope and budget first. PromptLinks: site in, link targets out.
-FlyJitsu: 4-30 s video + 1-8 photos -> 1080p recast with sound.
+FlyJitsu: 5-30 s video + 1-8 photos -> 1080p recast with sound.
 Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
