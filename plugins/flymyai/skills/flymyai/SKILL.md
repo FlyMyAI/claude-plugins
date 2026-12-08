@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.8"
+  version: "2.11.9"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.8 (2026-12-07). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.9 (2026-12-08). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -358,9 +358,12 @@ needs `scopes`. Read `source.status`; `triggers_v1_activate` recovers it;
 ## Subagents - a lead runs your other agents
 
 Use `subagent_limits` on `run_agent` or `run_frozen` to set the budget,
-concurrency and allowed agents. The lead uses `delegate_agent` and joins its
-children. Children have their own grants. For authoring, replay and freezing,
-see https://docs.flymy.ai/agents/guides/agent-workflows#subagents.
+concurrency (`max_parallel` 1-8; default 8 without `cap_usd`, 3 with a cap)
+and allowed agents. The lead uses `delegate_agent` and joins its children;
+calls past `max_parallel` queue and start automatically as running ones finish
+(older frozen versions keep their previous behavior). Children have their own
+grants. For authoring, replay and freezing, see
+https://docs.flymy.ai/agents/guides/agent-workflows#subagents.
 
 ## Projects - one config with pages, agents, storage and budgets
 
