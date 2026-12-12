@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.11.11"
+  version: "2.11.12"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.11.11 (2026-12-11). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.11.12 (2026-12-11). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -304,12 +304,13 @@ run_frozen({"compilation_id":frozen.id,"operation_key":"health-frozen-<uuid>"})
 ```
 
 Runs return `id`, `status`, `run_seq`, `subagent_limits` and `engine`. Poll `get_run` with
-`since` until `poll_complete=true`; its 4 KiB previews carry `size_bytes`,
-`sha256` and `ref`. Read the full result with
-`read_run_result({"execution_id":run.id,"ref":page.result.ref})`, advancing
-`offset=next_offset` until `complete=true`; verify `sha256` (a follow-up needs a
-fresh ref). Send the first task as `run_agent.message`; it belongs to the run's
-idempotency identity. SDK `runs.append_message` retries with `idempotency_key`:
+`since` until `poll_complete=true`; its 4 KiB previews (`result`, `error`, closing
+`reply`) carry `size_bytes`, `sha256` and `ref`; `deliverable` (`result`, `reply`,
+`none`) names the answer's field. Read more with
+`read_run_result({"execution_id":run.id,"ref":page.result.ref})` (`reply.ref` too),
+advancing `offset=next_offset` until `complete=true`; verify `sha256`. Send the first
+task as `run_agent.message` (part of the run's idempotency identity). SDK
+`runs.append_message` retries with `idempotency_key`:
 https://docs.flymy.ai/agents/sdk/python#follow-up
 
 Define `input_schema` and matching `{{ placeholders }}` in `user_prompt`; pass
@@ -335,9 +336,8 @@ version and schedules use the live version (`list_compilations`, `is_live=true`)
 A version keeps its `engine`, model, effort, web search, tools and skills (`pins`):
 `update_agent` on an agent with a live version answers `new_version` (not live).
 A removed tool stops in every version at once (no new version).
-`list_agent_versions(agent_id, limit?, cursor?)`
-(`client.compilations.list_versions`) lists versions newest first with
-`next_cursor`; `get_compilation` opens one. Revoke retained browser media consent
+`list_agent_versions` lists versions newest first (`next_cursor`);
+`get_compilation` opens one. Revoke retained browser media consent
 with `update_compilation`, `browser_media_consent:{"purposes":[]}`.
 `upload_agent_file` attaches a file up to 1 MiB; a retry with its `operation_key`
 adds no second file.
