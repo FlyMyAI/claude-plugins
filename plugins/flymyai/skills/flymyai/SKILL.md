@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.12.0"
+  version: "2.12.1"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.12.0 (2026-12-13). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.12.1 (2026-12-13). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -290,7 +290,11 @@ https://docs.flymy.ai/guides/typesafe-jev
 Agents are made with projects; refine with `update_agent`, reuse with new inputs.
 Pick `model`/`effort` from `list_agent_models`
 (cost-1 for helpers), `web_search` from `list_web_search_engines`. Call
-published agents over REST or the SDK.
+published agents over REST or the SDK. Individual accounts can connect a
+personal Google Gemini API key (including Google AI Ultra monthly API credits)
+at https://app.flymy.ai/account#llm-connections, set a default connection for
+new chats, order backup keys in a queue and subscribe to
+`llm_connection.quota_low` / `llm_connection.quota_exhausted` alerts.
 
 For file instructions, create/update with `user_prompt_source:{"agent_file_id":id}`
 instead of `user_prompt`; `get_agent` returns the pinned source. Large instructions
