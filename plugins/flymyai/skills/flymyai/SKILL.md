@@ -23,16 +23,9 @@ other) schema from MCP `tools/list` before mutations; never guess fields.
 Without FlyMyAI tools, do not claim success, invent tools or substitute native sharing. Use:
 
 1. Sign up: https://app.flymy.ai/signup
-2. Connect a service: https://app.flymy.ai/mcp-configs#notion (any slug); a
-   signed-out user signs up and lands back there. Another account of it:
-   **+ Account**, or `add_tool` with an `alias`.
-3. Share it there: My MCPs -> **Share** -> email and 1-30 days -> send (listed
-   at https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email>
-   via FlyMyAI" means this personal MCP sharing, not Notion's own sharing.
-4. Or connect this assistant (sign-in, no key): Claude Code,
-   `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp`
-   then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`);
-   claude.ai or Claude Desktop, Settings -> Connectors -> Add custom connector, same URL.
+2. Connect a service: https://app.flymy.ai/mcp-configs#notion (any slug); a signed-out user signs up and lands back there. Another account of it: **+ Account**, or `add_tool` with an `alias`.
+3. Share it there: My MCPs -> **Share** -> email and 1-30 days -> send (listed at https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email> via FlyMyAI" means this personal MCP sharing, not Notion's own sharing.
+4. Or connect this assistant (sign-in, no key): Claude Code, `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai or Claude Desktop, Settings -> Connectors -> Add custom connector, same URL.
 
 Key clients use that URL (`FLYMYAI_MCP_URL`) and an `X-API-Key` (or Bearer) from
 a secret manager, never pasted into chat; no browser: a device code login.
@@ -50,66 +43,38 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 ## Build a project
 
 1. `whoami` - FlyMyAI is connected, and to which account.
-2. `search_tools` with a plain-English intent per service, then
-   `get_tool_schemas` for exact fields.
-3. If a service needs setup (`access: setup_required`), `add_tool`; the user finishes the hosted
-   link; confirm with `list_configured_tools`.
-4. Every agent lives in a project (no `create_agent`): `projects_plan`, then on
-   the user's OK `projects_create` with the task as `brief`. It returns `url`
-   (give it to the user), `agent` and `chat`.
-5. Poll `get_run` on `chat` until `poll_complete=true`; `read_run_result` if
-   truncated.
+2. `search_tools` with a plain-English intent per service, then `get_tool_schemas` for exact fields.
+3. If a service needs setup (`access: setup_required`), `add_tool`; the user finishes the hosted link; confirm with `list_configured_tools`.
+4. Every agent lives in a project (no `create_agent`): `projects_plan`, then on the user's OK `projects_create` with the task as `brief`. It returns `url` (give it to the user), `agent` and `chat`.
+5. Poll `get_run` on `chat` until `poll_complete=true`; `read_run_result` if truncated.
 6. Refine in that chat (`append_message`) until the user accepts one run.
-7. Price it: `get_execution_price` with `cost_options=true` (helpers included).
-   Each frozen run costs about as much. Ask the user its `question`: original or
-   a cheaper option (an estimate; `warnings` show waste to cut).
-8. `freeze_agent` the picked run; poll `get_compilation` until `status=compiled`;
-   then make the option's `apply` calls (`update_agent` answers `new_version`).
-9. `run_frozen` (a cheaper option: its `new_version` id, same inputs) with a new
-   `operation_key`; poll `get_run`; then `set_live_version`.
-10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`),
-   a public template (`set_agent_public`), a subagent of a lead, or a product
-   deployment.
+7. Price it: `get_execution_price` with `cost_options=true` (helpers included). Each frozen run costs about as much. Ask the user its `question`: original or a cheaper option (an estimate; `warnings` show waste to cut).
+8. `freeze_agent` the picked run; poll `get_compilation` until `status=compiled`; then make the option's `apply` calls (`update_agent` answers `new_version`).
+9. `run_frozen` (a cheaper option: its `new_version` id, same inputs) with a new `operation_key`; poll `get_run`; then `set_live_version`.
+10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`), a public template (`set_agent_public`), a subagent of a lead, or a product deployment.
 11. Media: `recommend_model`, `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
 
-| Section | Docs |
-| --- | --- |
-| Start here | https://docs.flymy.ai/agents/guides/connect-your-agent |
-| Tools and connections | https://docs.flymy.ai/agents/concepts/tools |
-| Resource sets | https://docs.flymy.ai/agents/guides/mcp-resource-sets |
-| Detailed agent workflows | https://docs.flymy.ai/agents/guides/agent-workflows |
-| Every MCP tool | https://docs.flymy.ai/agents/guides/agent-gateway-reference |
-| Embedded and resale | https://docs.flymy.ai/agents/guides/embedded-resale |
-| Browser Use | https://docs.flymy.ai/mcp/browser-use |
-| DeepWiki | https://docs.flymy.ai/mcp/deepwiki-public |
-| Instant connectors | https://docs.flymy.ai/agents/guides/instant |
-| NASA EONET categories and sources | https://docs.flymy.ai/mcp/nasa-eonet-public |
-| Your own model on GPU | https://docs.flymy.ai/cli/intro |
+|Section|Docs|
+|-|-|
+|Start here|https://docs.flymy.ai/agents/guides/connect-your-agent|
+|Tools and connections|https://docs.flymy.ai/agents/concepts/tools|
+|Resource sets|https://docs.flymy.ai/agents/guides/mcp-resource-sets|
+|Detailed agent workflows|https://docs.flymy.ai/agents/guides/agent-workflows|
+|Every MCP tool|https://docs.flymy.ai/agents/guides/agent-gateway-reference|
+|Embedded and resale|https://docs.flymy.ai/agents/guides/embedded-resale|
+|Browser Use|https://docs.flymy.ai/mcp/browser-use|
+|DeepWiki|https://docs.flymy.ai/mcp/deepwiki-public|
+|Instant connectors|https://docs.flymy.ai/agents/guides/instant|
+|NASA EONET categories and sources|https://docs.flymy.ai/mcp/nasa-eonet-public|
+|Your own model on GPU|https://docs.flymy.ai/cli/intro|
 
 ## Tools and connections
 
-1. `search_tools` takes plain English and `limit` (1-20, default 8). Read
-   `runtime_name`, `ready`, `access`, and the short description. Never download
-   the full catalog. A unique eligible owned connection may supply `connection_id`;
-   ambiguous or scoped results omit it.
-2. Pass `runtime_name` to `get_tool_schemas` for `request_schema`. Use the search
-   row's `module` as `tool` and its exact `action`. Never probe writes
-   with empty or guessed arguments. On `not_found`, use the agent runtime or stop.
-3. If ready, call `execute_tool` with exactly `tool`, `action`,
-   `arguments`, and a caller-owned stable `operation_key`. To select a
-   non-default instance, pass its exact configured-tool public UUID as
-   `connection_id`; omission is supported only while one eligible connection is
-   unambiguous. Run OAuth/Composio actions inside an agent.
-4. If setup is required, call `add_tool` with the tool slug. It returns the exact
-   connection record or guidance with a hosted
-   `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link.
-   After the user finishes, call `list_configured_tools`, match the exact
-   `public_id` and `alias`, and inspect `is_configured`, `connection_status`,
-   `connection_status_reason`, `connection_status_valid_until`, and
-   `connect_url`. Do not invent a `setup_url` response field.
-5. To revoke exactly one connection, call `delete_tool` with its numeric `id`
-   (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the
-   same toolkit keep working.
+1. `search_tools` takes plain English and `limit` (1-20, default 8). Read `runtime_name`, `ready`, `access`, and the short description. Never download the full catalog. A unique eligible owned connection may supply `connection_id`; ambiguous or scoped results omit it.
+2. Pass `runtime_name` to `get_tool_schemas` for `request_schema`. Use the search row's `module` as `tool` and its exact `action`. Never probe writes with empty or guessed arguments. On `not_found`, use the agent runtime or stop.
+3. If ready, call `execute_tool` with exactly `tool`, `action`, `arguments`, and a caller-owned stable `operation_key`. To select a non-default instance, pass its exact configured-tool public UUID as `connection_id`; omission is supported only while one eligible connection is unambiguous. Run OAuth/Composio actions inside an agent.
+4. If setup is required, call `add_tool` with the tool slug. It returns the exact connection record or guidance with a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. After the user finishes, call `list_configured_tools`, match the exact `public_id` and `alias`, and inspect `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
+5. To revoke exactly one connection, call `delete_tool` with its numeric `id` (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the same toolkit keep working.
 
 Search rows also carry `ready`, `access`, `price` and 7-day `health`: prefer a
 ready, healthy row and quote `price` before a paid call.
@@ -174,30 +139,13 @@ relation. Include the old `default` connection in the set if the agent must
 keep it, then verify with `get_agent`; otherwise the direct connection and set
 grants form a union.
 
-- One owner may retain at most 25 connection rows for one toolkit, including
-  inactive ones; `is_active:false` does not free a slot, deleting a row does.
-- Owner sets use `management_mode:"flymyai"` and omit `principal_id`; a
-  customer mapping uses `management_mode:"customer"` with the exact
-  `principal_id`. Never send deprecated `external_principal_id`.
-- Member identity is `(resource_type, resource_id, slot)`:
-  the same exact resource may appear in several slots, and
-  each slot keeps its own `allowed_actions` ceiling. Omitting or
-  sending `allowed_actions:[]` means unrestricted, not deny all; for least
-  authority send exact read actions.
-- One scoped agent execution admits at most 100 MCP resource sets, 500 effective
-  connector bindings, 100 logical slots, 5,000 allowed-action entries, and 1 MiB
-  of UTF-8 allowed-action text. An oversized authority graph fails closed before
-  provider dispatch.
-- `create_agent_group` shares a set across agents. Groups are flat:
-  a child or subagent does not inherit a parent's connector authority.
-- When several granted connections can run one action, its runtime schema
-  requires `_flymyai_connection`: pass one allowed `public_id` from it, never an
-  alias or row order. Direct `execute_tool` uses the exact `connection_id`.
-- Freeze records set membership, connections, slots, ceilings and revisions: new
-  accounts mean the same agent UUID and stable deployment ID with a new frozen
-  version; older versions and customer slot mappings never change in place.
-  Without resource-scope mutations keep the `default` behavior and report it;
-  never pick a first row silently.
+- One owner may retain at most 25 connection rows for one toolkit, including inactive ones; `is_active:false` does not free a slot, deleting a row does.
+- Owner sets use `management_mode:"flymyai"` and omit `principal_id`; a customer mapping uses `management_mode:"customer"` with the exact `principal_id`. Never send deprecated `external_principal_id`.
+- Member identity is `(resource_type, resource_id, slot)`: the same exact resource may appear in several slots, and each slot keeps its own `allowed_actions` ceiling. Omitting or sending `allowed_actions:[]` means unrestricted, not deny all; for least authority send exact read actions.
+- One scoped agent execution admits at most 100 MCP resource sets, 500 effective connector bindings, 100 logical slots, 5,000 allowed-action entries, and 1 MiB of UTF-8 allowed-action text. An oversized authority graph fails closed before provider dispatch.
+- `create_agent_group` shares a set across agents. Groups are flat: a child or subagent does not inherit a parent's connector authority.
+- When several granted connections can run one action, its runtime schema requires `_flymyai_connection`: pass one allowed `public_id` from it, never an alias or row order. Direct `execute_tool` uses the exact `connection_id`.
+- Freeze records set membership, connections, slots, ceilings and revisions: new accounts mean the same agent UUID and stable deployment ID with a new frozen version; older versions and customer slot mappings never change in place. Without resource-scope mutations keep the `default` behavior and report it; never pick a first row silently.
 
 The list tools `list_configured_tools`, `list_mcp_resource_sets`,
 `list_mcp_resource_set_members`, and `list_agent_groups` return
@@ -265,13 +213,11 @@ Native models keep their own input and output via the model-proxy API
 (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>`
 gives the contract revision, `contracts/<revision>/` its schema and price; POST
 `operations/` with your own `Idempotency-Key`, then GET the operation).
-`flymyai/minimax-h3-ref2va`: a 5 or 10 s video with sound from a prompt
-and 1-12 reference files (up to 9 images, 3 audio clips; upload each with
-`POST /api/v1/agents/files/`, pass its `artifact`), priced by video length.
-`flymyai/deepseek-v4-1-flash-1017`: native chat with `tools` and an explicit
-`max_tokens`, priced per token (cached input lower), one answer, no streaming.
-Without a running instance a call waits `queued`: keep reading it, never resend. `flymyai/deepseek-v4_1-flash` is a
-different, older route. Guide: https://docs.flymy.ai/api/model-proxy
+`flymyai/minimax-h3-ref2va`: 5 or 10 s video with sound from prompt
+and 1-12 ref files (up to 9 images, 3 audio clips; upload via `POST /api/v1/agents/files/`, pass `artifact`), priced by length.
+`flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit
+`max_tokens`), priced per token (cached input lower), one answer, no streaming.
+Without a running instance calls wait `queued`: keep polling, never resend. `flymyai/deepseek-v4_1-flash` is a different, older route. Guide: https://docs.flymy.ai/api/model-proxy
 
 Model REST inputs are model-specific `multipart/form-data`, not JSON; read
 `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From
@@ -290,11 +236,7 @@ https://docs.flymy.ai/guides/typesafe-jev
 Agents are made with projects; refine with `update_agent`, reuse with new inputs.
 Pick `model`/`effort` from `list_agent_models`
 (cost-1 for helpers), `web_search` from `list_web_search_engines`. Call
-published agents over REST or the SDK. Individual accounts can connect a
-personal Google Gemini API key (including Google AI Ultra monthly API credits)
-at https://app.flymy.ai/account#llm-connections, set a default connection for
-new chats, order backup keys in a queue and subscribe to
-`llm_connection.quota_low` / `llm_connection.quota_exhausted` alerts.
+published agents over REST or the SDK. Individual accounts: connect a personal Google Gemini API key (incl. Google AI Ultra monthly API credits) at https://app.flymy.ai/account#llm-connections, set default for new chats, queue backup keys, and subscribe to `llm_connection.quota_low` / `llm_connection.quota_exhausted` alerts.
 
 For file instructions, create/update with `user_prompt_source:{"agent_file_id":id}`
 instead of `user_prompt`; `get_agent` returns the pinned source. Large instructions
@@ -416,12 +358,8 @@ copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 Only on request: `set_agent_public` (`preview`: auto or `update_agent`).
 Fork/adapt/freeze: `copy_agent` (lead brings subagents).
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-- FlyJitsu slider; FlyJitsu and FlyJitsu HD (480p/720p/1080p) recast one person
-using photos of a consenting adult; Generate runs paid on your account.
-Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template
-markup; pick scope and budget first. PromptLinks: site in, link targets out.
-FlyJitsu: 5-30 s video + 1-8 photos -> 1080p recast with sound.
-Akta: https://flymy.ai/vc/ - review first.
+- FlyJitsu (slider) & FlyJitsu HD (480p/720p/1080p): recast one person (5-30 s video + 1-8 photos of a consenting adult -> 1080p with sound); Generate runs paid on your account.
+Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template markup; pick scope and budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
 
@@ -429,32 +367,17 @@ One builder key on the builder backend serves every product user, who connects
 their own services. Never ask an end user to create a FlyMyAI account or paste a
 key.
 
-- Keep `FLYMYAI_API_KEY` only in a server secret manager, never in clients,
-  URLs, logs, or chat.
-- Author and owner-test through MCP. Deployment publish and customer
-  connect-session are Agents REST; do not invent `client.deployments` calls
-  unless the installed SDK exposes them.
-- Publish the frozen version as one stable deployment and upgrade or roll back
-  on the same deployment ID. If preflight rejects a toolkit, report it; never
-  split the worker or bypass preflight.
-- `external_user_id` is the builder's stable, opaque, non-secret ID (at most
-  255 characters, not `flymyai-owner-...`). Normal product IDs come from
-  authenticated server sessions, never the client, an email or a secret.
-  `external_user_id` selects the external principal only.
-- The deployment `access` GET is read-only. The `connect-session` POST is the
-  first mutating bootstrap for a new user: send only its `redirect_url`
-  (single-use, 15 minutes) to that user, then poll `access` with backoff. It has
-  no idempotency key, so reconcile a lost response through `access`.
-- FlyMyAI bills the deployment owner, with no per-user rollup: ledger
-  `external_user_id`, deployment, execution ID and idempotency key yourself;
-  read `/executions/{id}/prices/`.
+- Keep `FLYMYAI_API_KEY` only in a server secret manager, never in clients, URLs, logs, or chat.
+- Author and owner-test through MCP. Deployment publish and customer connect-session are Agents REST; do not invent `client.deployments` calls unless the installed SDK exposes them.
+- Publish the frozen version as one stable deployment and upgrade or roll back on the same deployment ID. If preflight rejects a toolkit, report it; never split the worker or bypass preflight.
+- `external_user_id` is the builder's stable, opaque, non-secret ID (at most 255 characters, not `flymyai-owner-...`). Normal product IDs come from authenticated server sessions, never the client, an email or a secret. `external_user_id` selects the external principal only.
+- The deployment `access` GET is read-only. The `connect-session` POST is the first mutating bootstrap for a new user: send only its `redirect_url` (single-use, 15 minutes) to that user, then poll `access` with backoff. It has no idempotency key, so reconcile a lost response through `access`.
+- FlyMyAI bills the deployment owner, with no per-user rollup: ledger `external_user_id`, deployment, execution ID and idempotency key yourself; read `/executions/{id}/prices/`.
 
 Mapping modes, chosen on every run:
 
 - FlyMyAI-managed binding - omit both `resource_set_id` and `connections`.
-- Customer-managed named mapping - store a principal resource-set `public_id`
-  and `revision`, and send both `resource_set_id` and `resource_set_revision` on
-  every run; members are `resource_type:"integration_connection"` IDs.
+- Customer-managed named mapping - store a principal resource-set `public_id` and `revision`, and send both `resource_set_id` and `resource_set_revision` on every run; members are `resource_type:"integration_connection"` IDs.
 - One-off mapping - `connections` keyed by frozen slot.
 
 `resource_set_id` and `connections` are mutually exclusive. Omitted slots
@@ -481,28 +404,14 @@ same agent, frozen version, deployment, and billed owner.
 a running task; `stop_browser_task` ends a session.
 
 - Use the same existing public `execution_id` and exact connection throughout.
-- Never put passwords in prompts. **Create saved browser** (or
-  `client.tools.create_browser_profile`) binds a profile to the connection; the
-  user signs in once in the live view. After an unknown result or 409 use
-  `reconcile_browser_profile`, never create again. A second account needs a
-  second connection; end with `stop_browser_task(strategy="session")`.
-- `live_url`, `live_url_clean` and `share_url` are full-control credentials for
-  the requesting user only, never published or logged; `set_browser_share_link`
-  makes a public read-only replay only when the user asks.
-- Media becomes durable only via `get_browser_recording(persist=true)`,
-  `recover_browser_artifact` or `download_browser_file` (256 MiB budget). Show
-  the signed `ALLOW_BROWSER_USE_*` lines, stop, and repeat with the user's
-  token; never invent it. Tokens are
-  one-time, short-lived, execution-bound, connection-bound, and request-bound.
+- Never put passwords in prompts. **Create saved browser** (or `client.tools.create_browser_profile`) binds a profile to the connection; the user signs in once in the live view. After an unknown result or 409 use `reconcile_browser_profile`, never create again. A second account needs a second connection; end with `stop_browser_task(strategy="session")`.
+- `live_url`, `live_url_clean` and `share_url` are full-control credentials for the requesting user only, never published or logged; `set_browser_share_link` makes a public read-only replay only when the user asks.
+- Media becomes durable only via `get_browser_recording(persist=true)`, `recover_browser_artifact` or `download_browser_file` (256 MiB budget). Show the signed `ALLOW_BROWSER_USE_*` lines, stop, and repeat with the user's token; never invent it. Tokens are one-time, short-lived, execution-bound, connection-bound, and request-bound.
 - A status or recording is not proof of a download or that a social site works.
 
 ## Your own model on GPU - FlyMyAI CLI
 
-Your Python model as an auto-scaling GPU endpoint, billed for its compute:
-`pip install git+https://github.com/flymyai/fma-custom-models.git`;
-`fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (the
-user signs in; never ask for the password in chat), `fma deploy`; then
-`fma logs`, `fma update`, `fma delete`.
+Python model as auto-scaling GPU endpoint (compute-billed): `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (user signs in; never ask password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
 
 ## Auth, errors, and resource discipline
 
@@ -511,31 +420,11 @@ Never print, echo, or read back credentials or the environment (`env`,
 `X-API-KEY`; models are at `https://api.flymy.ai`, keys at
 `https://app.flymy.ai/developers`, docs at `https://docs.flymy.ai`.
 
-- Every run submission requires an explicit caller-owned retry identity. MCP
-  `run_agent` and `run_frozen` require a nonblank printable ASCII
-  `operation_key` of at most 255 characters with no leading or trailing
-  spaces. REST task runs (`/tasks/{id}/run-loop/`), compilation runs
-  (`/compilations/{id}/run-instruction/`), and deployment runs
-  (`/deployments/{id}/run/`) send the same value as `Idempotency-Key`. Neither
-  gateway nor backend generates a fallback. Reserve it with the request before
-  dispatch, reuse it only for the identical request, and use a new key per
-  logical run.
-- Sandbox `flymy.tool(..., operation_key=...)`, paid inference (`analyze_media`,
-  `make_typed_decision`, non-chat `run_model`), writes and delegation share one
-  key rule: another body under a used key gets 409 `idempotency_key_reused`;
-  provider `request_id` is separate. After an ambiguous outcome, reconcile the
-  original operation, never redispatch it under a new key.
-- MCP `create_mcp_resource_set` and `create_agent_group` are durable creates and
-  require their own caller-owned `operation_key`. Their REST collection POSTs
-  require the same value in `Idempotency-Key`. The same key and body replay the
-  original response; a changed body returns 409. After a lost response, retry
-  that body with that key, never a new key.
-- A REST replay returns the same execution for 2 days; later reuse can create a
-  new one, and a concurrent replay can return 409.
-- `freeze_agent`, deployment creation, and `connect-session`
-  have no replay key: record an audit label and the request before dispatch,
-  persist returned IDs, reconcile a lost response by bounded reads, and report
-  an unknown outcome instead of cloning.
+- Every run submission requires an explicit caller-owned retry identity. MCP `run_agent` and `run_frozen` require a nonblank printable ASCII `operation_key` of at most 255 characters with no leading or trailing spaces. REST task runs (`/tasks/{id}/run-loop/`), compilation runs (`/compilations/{id}/run-instruction/`), and deployment runs (`/deployments/{id}/run/`) send the same value as `Idempotency-Key`. Neither gateway nor backend generates a fallback. Reserve it with the request before dispatch, reuse it only for the identical request, and use a new key per logical run.
+- Sandbox `flymy.tool(..., operation_key=...)`, paid inference (`analyze_media`, `make_typed_decision`, non-chat `run_model`), writes and delegation share one key rule: another body under a used key gets 409 `idempotency_key_reused`; provider `request_id` is separate. After an ambiguous outcome, reconcile the original operation, never redispatch it under a new key.
+- MCP `create_mcp_resource_set` and `create_agent_group` are durable creates and require their own caller-owned `operation_key`. Their REST collection POSTs require the same value in `Idempotency-Key`. The same key and body replay the original response; a changed body returns 409. After a lost response, retry that body with that key, never a new key.
+- A REST replay returns the same execution for 2 days; later reuse can create a new one, and a concurrent replay can return 409.
+- `freeze_agent`, deployment creation, and `connect-session` have no replay key: record an audit label and the request before dispatch, persist returned IDs, reconcile a lost response by bounded reads, and report an unknown outcome instead of cloning.
 
 An explicitly invalid API key is refused at MCP initialization with 401, before
 a session opens. Create a key or sign in with OAuth. Headless OAuth
@@ -555,15 +444,8 @@ failing or missing tool, a wrong result or a wrong guide once with
 
 ## Install and update
 
-Claude Code plugin (this skill and the MCP):
-`/plugin marketplace add FlyMyAI/claude-plugins`, then
-`/plugin install flymyai@flymyai`. Or save it as `~/.claude/skills/flymyai/SKILL.md`
-or as `AGENTS.md` (Codex and Cursor read it; Claude Code and Gemini CLI read a
-`CLAUDE.md` or `GEMINI.md` containing exactly `@AGENTS.md`).
+Claude Code plugin (this skill and the MCP): `/plugin marketplace add FlyMyAI/claude-plugins`, then `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` containing exactly `@AGENTS.md`).
 
 ## Release maintainers only
 
-A personal user connecting one account does not need to learn it. The release
-contract check (`/agent-guide-release.json`), the connectionless fixture and the
-fresh-assistant gate are on https://docs.flymy.ai/agents/guides/release-gates -
-never build a smoke agent beside a requested worker.
+A personal user connecting one account does not need to learn it. Release contract (`/agent-guide-release.json`), connectionless fixture and fresh-assistant gate: https://docs.flymy.ai/agents/guides/release-gates - never build a smoke agent beside a requested worker.
