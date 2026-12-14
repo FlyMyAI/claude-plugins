@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.12.1"
+  version: "2.13.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.12.1 (2026-12-13). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.13.0 (2026-12-14). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -43,7 +43,7 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 ## Build a project
 
 1. `whoami` - FlyMyAI is connected, and to which account.
-2. `search_tools` with a plain-English intent per service, then `get_tool_schemas` for exact fields.
+2. Use `search_tools` for each step, then `get_tool_schemas` for exact fields.
 3. If a service needs setup (`access: setup_required`), `add_tool`; the user finishes the hosted link; confirm with `list_configured_tools`.
 4. Every agent lives in a project (no `create_agent`): `projects_plan`, then on the user's OK `projects_create` with the task as `brief`. It returns `url` (give it to the user), `agent` and `chat`.
 5. Poll `get_run` on `chat` until `poll_complete=true`; `read_run_result` if truncated.
@@ -70,14 +70,13 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 
 ## Tools and connections
 
-1. `search_tools` takes plain English and `limit` (1-20, default 8). Read `runtime_name`, `ready`, `access`, and the short description. Never download the full catalog. A unique eligible owned connection may supply `connection_id`; ambiguous or scoped results omit it.
-2. Pass `runtime_name` to `get_tool_schemas` for `request_schema`. Use the search row's `module` as `tool` and its exact `action`. Never probe writes with empty or guessed arguments. On `not_found`, use the agent runtime or stop.
-3. If ready, call `execute_tool` with exactly `tool`, `action`, `arguments`, and a caller-owned stable `operation_key`. To select a non-default instance, pass its exact configured-tool public UUID as `connection_id`; omission is supported only while one eligible connection is unambiguous. Run OAuth/Composio actions inside an agent.
-4. If setup is required, call `add_tool` with the tool slug. It returns the exact connection record or guidance with a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. After the user finishes, call `list_configured_tools`, match the exact `public_id` and `alias`, and inspect `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
+1. `search_tools` takes plain English and `limit` (1-20, default 8). English is fastest. Send 1-6 ordered `queries` in any language. Translated queries and steps carry `query_en`.
+2. Find GitHub actions to read or comment on an issue. Use `related` for known pairs and `include_schemas` for inputs. Read `ready`, `access` and the description. Never download the full catalog. For missing or truncated inputs pass `runtime_name` to `get_tool_schemas`. On `not_found`, use the agent runtime or stop.
+3. For `execute_tool` pass the row's `module` as `tool`, exact `action`, `arguments` matching `request_schema` and a caller-owned stable `operation_key`. Omit `connection_id` while one eligible connection is unambiguous. Reads can use a ready default. With several accounts, ask which to use before a write. On `account_required`, pass the chosen public UUID as `connection_id`. Never probe writes with empty or guessed arguments. Run OAuth/Composio actions inside an agent.
+4. For setup, pass the slug to `add_tool`. It returns the connection or a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. Then call `list_configured_tools`, match `public_id` and `alias`, and check `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
 5. To revoke exactly one connection, call `delete_tool` with its numeric `id` (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the same toolkit keep working.
 
-Search rows also carry `ready`, `access`, `price` and 7-day `health`: prefer a
-ready, healthy row and quote `price` before a paid call.
+Prefer ready tools in good 7-day `health`. Quote `price` before a paid call.
 
 ```text
 search_tools({"query":"telegram list dialogs"})
