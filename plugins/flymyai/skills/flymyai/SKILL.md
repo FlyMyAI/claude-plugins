@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.14.0"
+  version: "2.14.1"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.14.0 (2026-12-15). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.14.1 (2026-12-15). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -70,8 +70,8 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 
 ## Tools and connections
 
-1. `search_tools` takes plain English and `limit` (1-20, default 8). English is fastest. Send 1-6 ordered `queries` in any language. Translated queries and steps carry `query_en`.
-2. Find GitHub actions to read or comment on an issue. Use `related` for known pairs and `include_schemas` for inputs. Read `ready`, `access` and the description. Never download the full catalog. For missing or truncated inputs pass `runtime_name` to `get_tool_schemas`. On `not_found`, use the agent runtime or stop.
+1. `search_tools` takes plain English and `limit` (1-20, default 8). English is fastest. Send 1-6 ordered `queries` in any language. Name each step's service, e.g. Google Sheets. Translated queries and steps carry `query_en`.
+2. Find GitHub actions to read or comment on an issue. Use `related` for next actions (Tavily Extract reads a result URL) and `include_schemas` for inputs. Read `ready`, `access` and the description. Never download the full catalog. For missing or truncated inputs pass `runtime_name` to `get_tool_schemas`. On `not_found`, use the agent runtime or stop.
 3. For `execute_tool` pass the row's `module` as `tool`, exact `action`, `arguments` matching `request_schema` and a caller-owned stable `operation_key`. Omit `connection_id` while one eligible connection is unambiguous. Reads can use a ready default. With several accounts, ask which to use before a write. On `account_required`, pass the chosen public UUID as `connection_id`. Never probe writes with empty or guessed arguments. Run OAuth/Composio actions inside an agent.
 4. For setup, pass the slug to `add_tool`. It returns the connection or a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. Then call `list_configured_tools`, match `public_id` and `alias`, and check `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
 5. To revoke exactly one connection, call `delete_tool` with its numeric `id` (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the same toolkit keep working.
