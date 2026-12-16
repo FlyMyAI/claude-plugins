@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.14.1"
+  version: "2.14.2"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.14.1 (2026-12-15). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.14.2 (2026-12-16). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -357,7 +357,7 @@ copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 Only on request: `set_agent_public` (`preview`: auto or `update_agent`).
 Fork/adapt/freeze: `copy_agent` (lead brings subagents).
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-- FlyMy Jitsu (https://app.flymy.ai/templates/flymy-jitsu, open without sign-in; REST `/api/v1/agents/jitsu/runs/`): recast people in a motion clip (library or MP4/MOV + 1-4 photos, Light/Medium/Extra); outputs save to My generations and All files.
+- FlyMy Remix (formerly FlyMy Jitsu; https://app.flymy.ai/templates/flymy-jitsu, open without sign-in, `?mode=build` for pipeline view; REST `/api/v1/agents/jitsu/runs/`): recast people in a motion clip (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 for 4-30 s at 480p+); outputs save to My generations and All files.
 Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template markup; pick scope and budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
