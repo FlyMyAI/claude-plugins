@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.14.2"
+  version: "2.15.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.14.2 (2026-12-16). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.15.0 (2026-12-17). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -302,32 +302,14 @@ needs `scopes`. Read `source.status`; `triggers_v1_activate` recovers it;
 
 ## Subagents - a lead runs your other agents
 
-Use `subagent_limits` on `run_agent` or `run_frozen` to set the budget,
-concurrency (`max_parallel` 1-8; default 8 without `cap_usd`, 3 with a cap)
-and allowed agents. The lead uses `delegate_agent` and joins its children;
-calls past `max_parallel` queue and start as running ones finish (older frozen
-versions work as before). Children have their own grants. Authoring, replay,
-freezing: https://docs.flymy.ai/agents/guides/agent-workflows#subagents.
+Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_parallel` 1-8; default 8 without `cap_usd`, 3 with one) and allowed agents. The lead calls `delegate_agent` and joins children; excess calls queue; children keep own grants. Details: https://docs.flymy.ai/agents/guides/agent-workflows#subagents.
 
 ## Projects - one config with pages, agents, storage and budgets
 
-`projects_create` applies the confirmed
-`plan_token` with the plan's `brief`/`model`/`effort` (effort from the
-model's `effort_options` in `list_agent_models`, omit if empty; omitted, null or
-blank means defaults; re-plan after changing them). `template=empty` without a
-brief saves model/effort with no task or chat. Brief: 65,536 UTF-8 bytes max,
-positive balance. Continue the returned `agent`/`chat` (nullable on partial
-creation), never resend the brief; retry the same request and `operation_key`.
-Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone**;
-private resources/budget, no data/chats/connections. `projects_share` publishes it, saved or not (chats/files too);
-`projects_copy` copies a link or `official` template (`setup.chat`); a public project's
-copy brings saved versions (or agents as is), files, `examples/`, no schedules.
-A new project's agent hands every task to a helper. `projects_save` saves its
-version, helpers first; on `contract_required` ask inputs/outputs (offer
-`suggestions`; null = none). A public project's `api` lists them.
-`apps_plan` / `apps_apply` update; poll `apps_status`. Inspect: `projects_list`,
-`projects_get`, `projects_errors`; pause/resume: `projects_stop`, `projects_start`.
-Edit: `projects_rename`, `projects_set_budget`, `projects_delete`; confirm deletion.
+`projects_create` applies `plan_token` with `brief`/`model`/`effort` (from `list_agent_models` `effort_options`, omit if empty; omitted/null/blank = defaults; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
+Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings saved versions, files, `examples/`, no schedules).
+New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply` update; poll `apps_status`. Inspect: `projects_list`, `projects_get`, `projects_errors`; `projects_stop`/`projects_start`; `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
+Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (escalations return `ack_required` + approval URL); manual/cron/webhook/poll triggers. GPU servers (Beta, 0% markup): `compute_catalog`, `compute_plan`, `compute_apply`, `compute_logs`, `compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming).
 Details: https://docs.flymy.ai/agents/guides/projects
 
 `apps_secrets_list` reads names/status, never stored values. Use the exact app
@@ -338,19 +320,13 @@ Compaction saves private archives (`read_context_checkpoint`, older via
 `search_memory` in `context_checkpoints`; isolated runs stay isolated): keep
 decisions, open work and when-to-read notes; old plans grant no new approval.
 
-Artifacts: `create_artifact` (private; `type` from `list_artifact_types` is a
-template whose README.md names the file to edit), `publish_artifact_version`
-(only changes: `edits`, `files[].from`; never re-type files), `share_artifact`,
-`clone_artifact`, `add_artifact_member` (view/edit, once accepted). On "<link>
+Artifacts: `create_artifact` (private; `type` from `list_artifact_types`, check its README.md), `publish_artifact_version`
+(only changes: `edits`, `files[].from`), `share_artifact`, `clone_artifact`, `add_artifact_member`. On "<link>
 add these things to the artifact: ..." call `get_artifact` and follow `next`:
-owner/editor publish beside the live version (`publish: false`, live
-`base_version`, give `page_url`), live only on "and update current version";
-others clone. Sites: `publish_site`, `share_site`, `invite_to_site`,
-`get_site_usage` (sponsor pool or consenting visitors pay within caps; `then: stop`
-covers signed-in visitors too). Each site/artifact has one link (`url`:
-`/sites/<id>`, `/artifacts/<id>`): owner and invitees always, anyone while sharing
-is on (page only, never versions/files/history; live artifact files stay reachable;
-copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
+owner/editor publish beside live (`publish: false`, `base_version`, give `page_url`), live only on "and update current version";
+others clone. Sites: `publish_site`, `share_site`, `invite_to_site`, `get_site_usage` (sponsor or visitor pays within caps; `then: stop`
+covers signed-in visitors). One link per object (`url`: `/sites/<id>`, `/artifacts/<id>`): owner/invitees always, anyone while sharing
+is on (page only, never versions/files/history; live files stay reachable; copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 
 ## Templates
 
@@ -410,7 +386,7 @@ a running task; `stop_browser_task` ends a session.
 
 ## Your own model on GPU - FlyMyAI CLI
 
-Python model as auto-scaling GPU endpoint (compute-billed): `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (user signs in; never ask password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
+Auto-scaling GPU endpoint: `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (never ask password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
 
 ## Auth, errors, and resource discipline
 
@@ -443,7 +419,7 @@ failing or missing tool, a wrong result or a wrong guide once with
 
 ## Install and update
 
-Claude Code plugin (this skill and the MCP): `/plugin marketplace add FlyMyAI/claude-plugins`, then `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` containing exactly `@AGENTS.md`).
+Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, then `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` containing `@AGENTS.md`).
 
 ## Release maintainers only
 
