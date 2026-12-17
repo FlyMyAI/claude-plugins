@@ -2,17 +2,17 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.16.0"
+  version: "2.16.1"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.16.0 (2026-12-17). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.16.1 (2026-12-17). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
 > `/skill.md` = `/AGENTS.md`.
-> Remote Agents MCP `0.7.0-rc.119`; Python SDK `1.2.0rc31`.
+> Remote Agents MCP `0.7.0-rc.122`; Python SDK `1.2.0rc31`.
 
 ## Start here - verify FlyMyAI or recover
 
@@ -25,16 +25,9 @@ Without FlyMyAI tools, do not claim success, invent tools or substitute native s
 1. Sign up: https://app.flymy.ai/signup
 2. Connect a service: https://app.flymy.ai/mcp-configs#notion (any slug); a signed-out user signs up and lands back there. Another account of it: **+ Account**, or `add_tool` with an `alias`.
 3. Share it there: My MCPs -> **Share** -> email and 1-30 days -> send (listed at https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email> via FlyMyAI" means this personal MCP sharing, not Notion's own sharing.
-4. Or connect this assistant (sign-in, no key): Claude Code, `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai or Claude Desktop, Settings -> Connectors -> Add custom connector, same URL.
+4. Or connect this assistant (sign-in, no key): Claude Code, `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai/Claude Desktop, Settings -> Connectors -> Add custom connector. Add `?profile=compact` (or `FlyMy-Tool-Profile: compact`) for the 28-tool mode (`platform_search`/`platform_inspect`/`platform_read`/`platform_apply`).
 
-Key clients use that URL (`FLYMYAI_MCP_URL`) and an `X-API-Key` (or Bearer) from
-a secret manager, never pasted into chat; no browser: a device code login.
-Without MCP, use REST only with an
-authenticated `FLYMYAI_AGENTS_API_ROOT` (production
-`https://backend.flymy.ai/api/v1/agents`); otherwise report that preflight is
-blocked. A release-candidate run must use an explicit candidate
-release contract, MCP, skill, and Agents API roots and must never fall back to
-production.
+Key clients use that URL (`FLYMYAI_MCP_URL`) + `X-API-Key` (or Bearer) from a secret manager, never pasted into chat; no browser: device code login. Without MCP, use REST only with an authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run uses an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
 
 Discover services/models with `search_tools`/`list_*` first. Discovery is not success.
 
@@ -189,14 +182,7 @@ get_model_schema({"endpoint_id":"flymyai/nano-banana"})
 run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"}})
 ```
 
-`recommend_model` returns summary cards by default (`limit` 1-25, default 5;
-`offset`, `category`, `max_price_usd`; `detail:"full"` for inline schemas). Call
-`get_model_schema` for exact input parameters and `get_pricing` to quote a run first;
-`flymyai_models` and `list_media_models` paginate the catalog. REST
-`GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key) gives each public
-model a `price` (`run_price`, or usage-based `rates`, `tokens`, `run_time`).
-Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`,
-`sound-effects`; file `url`s expire at `url_expires_at` (15 min).
+`recommend_model` accepts multilingual prompts and returns summary cards (`limit` 1-25, default 5; `offset`, `category`, `max_price_usd`; `detail:"full"`). Use `get_model_schema`, `get_pricing`, `prepare_file_upload` (out-of-band media/VLM/ZIP uploads; `files_tree` pages by 50, `download_file` defaults to `metadata`), `flymyai_models`, `list_media_models` or `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key). Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`, `sound-effects`; `url`s expire in 15 min (`url_expires_at`).
 
 Chat models (category `chat`) answer in `run_model` (`prompt` or `messages`)
 and Chat Completions at `openai.base_url`
@@ -233,9 +219,7 @@ https://docs.flymy.ai/guides/typesafe-jev
 ## Agents - create, run, freeze, schedule
 
 Agents are made with projects; refine with `update_agent`, reuse with new inputs.
-Pick `model`/`effort` from `list_agent_models`
-(cost-1 for helpers), `web_search` from `list_web_search_engines`. Call
-published agents over REST or the SDK. Individual accounts: connect a personal Google Gemini API key (incl. Google AI Ultra monthly API credits) at https://app.flymy.ai/account#llm-connections, set default for new chats, queue backup keys, and subscribe to `llm_connection.quota_low` / `llm_connection.quota_exhausted` alerts.
+Pick `model`/`effort` from `list_agent_models` (cost-1 for helpers), `web_search` from `list_web_search_engines`. Published agents run via REST/SDK. Individual accounts can connect a personal Gemini key (incl. Google AI Ultra credits) at https://app.flymy.ai/account#llm-connections with backup keys and `llm_connection.quota_low`/`llm_connection.quota_exhausted` alerts.
 
 For file instructions, create/update with `user_prompt_source:{"agent_file_id":id}`
 instead of `user_prompt`; `get_agent` returns the pinned source. Large instructions
@@ -333,7 +317,7 @@ is on (page only, never versions/files/history; live files stay reachable; copie
 Only on request: `set_agent_public` (`preview`: auto or `update_agent`).
 Fork/adapt/freeze: `copy_agent` (lead brings subagents).
 Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-- FlyMy Remix (formerly FlyMy Jitsu; https://app.flymy.ai/templates/flymy-jitsu, open without sign-in, `?mode=build` for pipeline view; REST `/api/v1/agents/jitsu/runs/`): recast people in a motion clip (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 for 4-30 s at 480p+); outputs save to My generations and All files.
+- FlyMy Remix (https://app.flymy.ai/templates/flymy-jitsu, no sign-in needed, `?mode=build`, REST `/api/v1/agents/jitsu/runs/`): recast people in a clip (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 4-30 s); saves to My generations and All files.
 Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template markup; pick scope and budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
@@ -423,4 +407,4 @@ Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, then `/plu
 
 ## Release maintainers only
 
-A personal user connecting one account does not need to learn it. Release contract (`/agent-guide-release.json`), connectionless fixture and fresh-assistant gate: https://docs.flymy.ai/agents/guides/release-gates - never build a smoke agent beside a requested worker.
+A personal user does not need to learn it. Release contract (`/agent-guide-release.json`), fixtures and gates: https://docs.flymy.ai/agents/guides/release-gates - never build a smoke agent beside a requested worker.
