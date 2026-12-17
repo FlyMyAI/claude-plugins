@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.15.0"
+  version: "2.16.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.15.0 (2026-12-17). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.16.0 (2026-12-17). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -181,7 +181,7 @@ Details: https://docs.flymy.ai/agents/guides/mcp-servers
 
 ## Models - discover, price, run
 
-Depth from video: `flymyai/depth-anything-video`.
+Depth from video: `flymyai/depth-anything-video`. Meta Muse Video 2 (4-30 s 720p with synchronized audio, $0.08/s; continue/video-to-video +$0.08/s input): `flymyai/muse-video-2-{text-to-video,image-to-video,reference-to-video,continue-video,video-to-video}`.
 
 ```text
 recommend_model({"description":"flat icon image","limit":5,"max_price_usd":0.05})
