@@ -27,7 +27,7 @@ Without FlyMyAI tools, do not claim success, invent tools or substitute native s
 3. Share it there: My MCPs -> **Share** -> email and 1-30 days -> send (listed at https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email> via FlyMyAI" means this personal MCP sharing, not Notion's own sharing.
 4. Or connect this assistant (sign-in, no key): Claude Code, `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai/Claude Desktop, Settings -> Connectors -> Add custom connector. Add `?profile=compact` (or `FlyMy-Tool-Profile: compact`) for the 28-tool mode (`platform_search`/`platform_inspect`/`platform_read`/`platform_apply`).
 
-Key clients use that URL (`FLYMYAI_MCP_URL`) + `X-API-Key` (or Bearer) from a secret manager, never pasted into chat; no browser: device code login. Without MCP, use REST only with an authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run uses an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
+Key clients use that URL (`FLYMYAI_MCP_URL`) + `X-API-Key` (or Bearer) from a secret manager, never pasted into chat; no browser: device code login. Without MCP, use REST only with an authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run must use an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
 
 Discover services/models with `search_tools`/`list_*` first. Discovery is not success.
 
