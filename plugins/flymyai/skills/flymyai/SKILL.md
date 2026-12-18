@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.16.1"
+  version: "2.16.2"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.16.1 (2026-12-17). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.16.2 (2026-12-18). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -58,6 +58,7 @@ Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
 |Browser Use|https://docs.flymy.ai/mcp/browser-use|
 |DeepWiki|https://docs.flymy.ai/mcp/deepwiki-public|
 |Instant connectors|https://docs.flymy.ai/agents/guides/instant|
+|Confidential security audit (Aegis)|https://flymy.ai/mcp/aegis/|
 |NASA EONET categories and sources|https://docs.flymy.ai/mcp/nasa-eonet-public|
 |Your own model on GPU|https://docs.flymy.ai/cli/intro|
 
