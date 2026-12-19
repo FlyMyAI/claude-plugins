@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.17.0"
+  version: "2.18.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.17.0 (2026-12-18). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.18.0 (2026-12-19). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -175,7 +175,7 @@ Details: https://docs.flymy.ai/agents/guides/mcp-servers
 
 ## Models - discover, price, run
 
-Depth from video: `flymyai/depth-anything-video`. Meta Muse Video 2 (4-30 s 720p with synchronized audio, $0.08/s; continue/video-to-video +$0.08/s input): `flymyai/muse-video-2-{text-to-video,image-to-video,reference-to-video,continue-video,video-to-video}`.
+Depth: `flymyai/depth-anything-video`. Muse Video 2 (4-30 s 720p+audio, $0.08/s; continue/v2v +$0.08/s in): `flymyai/muse-video-2-{text-to-video,image-to-video,reference-to-video,continue-video,video-to-video}`.
 
 ```text
 recommend_model({"description":"flat icon image","limit":5,"max_price_usd":0.05})
@@ -185,25 +185,9 @@ run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"
 
 `recommend_model` accepts multilingual prompts and returns summary cards (`limit` 1-25, default 5; `offset`, `category`, `max_price_usd`; `detail:"full"`). Use `get_model_schema`, `get_pricing`, `prepare_file_upload` (out-of-band media/VLM/ZIP uploads; `files_tree` pages by 50, `download_file` defaults to `metadata`), `flymyai_models`, `list_media_models` or `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key). Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`, `sound-effects`; `url`s expire in 15 min (`url_expires_at`).
 
-Chat models (category `chat`) answer in `run_model` (`prompt` or `messages`)
-and Chat Completions at `openai.base_url`
-(`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`). Claude, GPT and Gemini
-(`flymyai/claude-haiku-5-5`) take requests there as sent
-(tools, caching, streaming) and their maker's API for its official SDK
-(`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, charged in
-`x-flymy-cost-usd`; no maker-run tools, files, batch or fast tiers. Guides:
-https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`:
-grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
+Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching/streaming there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
 
-Native models keep their own input and output via the model-proxy API
-(`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>`
-gives the contract revision, `contracts/<revision>/` its schema and price; POST
-`operations/` with your own `Idempotency-Key`, then GET the operation).
-`flymyai/minimax-h3-ref2va`: 5 or 10 s video with sound from prompt
-and 1-12 ref files (up to 9 images, 3 audio clips; upload via `POST /api/v1/agents/files/`, pass `artifact`), priced by length.
-`flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit
-`max_tokens`), priced per token (cached input lower), one answer, no streaming.
-Without a running instance calls wait `queued`: keep polling, never resend. `flymyai/deepseek-v4_1-flash` is a different, older route. Guide: https://docs.flymy.ai/api/model-proxy
+Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending (`deepseek-v4_1-flash` is older). Guide: https://docs.flymy.ai/api/model-proxy
 
 Model REST inputs are model-specific `multipart/form-data`, not JSON; read
 `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From
@@ -243,21 +227,9 @@ task as `run_agent.message` (part of the run's idempotency identity). SDK
 `runs.append_message` retries with `idempotency_key`:
 https://docs.flymy.ai/agents/sdk/python#follow-up
 
-Define `input_schema` and matching `{{ placeholders }}` in `user_prompt`; pass
-fresh `variables` on later runs. A file input takes a public https link,
-`client.files.upload(path).url` or an `upload_file` link; no other signed link.
-Freeze takes the execution ID and optional
-`guidance` (up to 20,000 characters); return its `compilation.id`,
-`instruction_md`, schemas, frozen test and integration code. A completed frozen
-test is ready to publish; do not freeze it again.
+Define `input_schema` + `{{ placeholders }}` in `user_prompt`; pass `variables` later. File inputs take public https, `client.files.upload(path).url` or `upload_file` links only. Freeze takes `execution_id` + optional `guidance` (<=20,000 chars); returns `compilation.id`, `instruction_md`, schemas, frozen test, integration code. Don't re-freeze a completed frozen test.
 
-`schedule_agent` freezes and schedules once (`execution_id`, `cron_schedule`,
-`timezone`, `schedule_variables`); for an existing freeze edit them with
-`update_compilation` on the same ID (new variables apply to future runs;
-`cron_schedule:""` unschedules). Pass a stable `operation_key`: a retry after a lost
-answer returns the same freeze. Three
-consecutive failures pause the schedule and notify its owner; fix the cause, then
-set `schedule_paused:false` (true pauses without removing the cron).
+`schedule_agent` freezes+schedules once (`execution_id`, `cron_schedule`, `timezone`, `schedule_variables`); edit via `update_compilation` (`cron_schedule:""` unschedules) with stable `operation_key`. Three consecutive failures pause+notify; fix cause, set `schedule_paused:false` (`true` pauses, keeps cron).
 
 A freeze becomes live. `save_instruction_version` saves an edited
 `instruction_md` as a draft; test its `compilation_id` with `run_frozen`, then
@@ -293,8 +265,9 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 
 `projects_create` applies `plan_token` with `brief`/`model`/`effort` (from `list_agent_models` `effort_options`, omit if empty; omitted/null/blank = defaults; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings saved versions, files, `examples/`, no schedules).
-New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply` update; poll `apps_status`. Inspect: `projects_list`, `projects_get`, `projects_errors`; `projects_stop`/`projects_start`; `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
-Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (escalations return `ack_required` + approval URL); manual/cron/webhook/poll triggers. GPU servers (Beta, 0% markup): `compute_catalog`, `compute_plan`, `compute_apply`, `compute_logs`, `compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming).
+New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply` update; poll `apps_status`. Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs/`, `/traces/`, `/traces/<trace_id>/`); `projects_stop`/`projects_start`; `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
+Site SDK: `flymy.callWithMeta(name, input)` returns `traceId`; rejected `flymy.call` exposes `error.traceId`. Model routes (`page_call:model`, `server_call:model`) accept `audio_data_url` (WAV/MP3/OGG/WebM) and `thinking_level` (`low`/`medium`/`high`); servers can call `elevenlabs.speech_to_text`.
+Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` + approval URL on escalations); manual/cron/webhook/poll triggers. GPU/CPU servers (Beta, 0% markup): `compute_catalog`, `compute_plan`, `compute_apply`, `compute_get`, `compute_logs` (live logs/health without waking sleeping servers), `compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming).
 Details: https://docs.flymy.ai/agents/guides/projects
 
 `apps_secrets_list` reads names/status, never stored values. Use the exact app
