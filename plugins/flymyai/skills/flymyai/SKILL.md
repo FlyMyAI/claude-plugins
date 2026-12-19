@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.18.0"
+  version: "2.19.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.18.0 (2026-12-19). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.19.0 (2026-12-19). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -265,7 +265,7 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 
 `projects_create` applies `plan_token` with `brief`/`model`/`effort` (from `list_agent_models` `effort_options`, omit if empty; omitted/null/blank = defaults; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings saved versions, files, `examples/`, no schedules).
-New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply` update; poll `apps_status`. Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs/`, `/traces/`, `/traces/<trace_id>/`); `projects_stop`/`projects_start`; `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
+New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`"prod"`|`"preview"`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5-min owner preview), `projects_promote` (promote/switch). Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs/`, `/traces/`, `/traces/<trace_id>/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
 Site SDK: `flymy.callWithMeta(name, input)` returns `traceId`; rejected `flymy.call` exposes `error.traceId`. Model routes (`page_call:model`, `server_call:model`) accept `audio_data_url` (WAV/MP3/OGG/WebM) and `thinking_level` (`low`/`medium`/`high`); servers can call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` + approval URL on escalations); manual/cron/webhook/poll triggers. GPU/CPU servers (Beta, 0% markup): `compute_catalog`, `compute_plan`, `compute_apply`, `compute_get`, `compute_logs` (live logs/health without waking sleeping servers), `compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming).
 Details: https://docs.flymy.ai/agents/guides/projects
