@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.22.0"
+  version: "2.23.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.22.0 (2026-12-19). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.23.0 (2026-12-20). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -16,35 +16,31 @@ a newer `current_version` than this file's: re-read the guide, replace this copy
 
 ## Start here - verify FlyMyAI or recover
 
-One bounded read-only call to `whoami`, `tools/list` or `search_tools` checks
-`flymyai`. Do not reinstall a connected server. Read the live `update_agent` (or
-other) schema from MCP `tools/list` before mutations; never guess fields.
+One bounded read-only call (`whoami`, `tools/list`, `search_tools`) checks `flymyai`. Don't reinstall a connected server. Read live `update_agent` (or other) schema from MCP `tools/list` before mutations; never guess fields.
 
-Without FlyMyAI tools, do not claim success, invent tools or substitute native sharing. Use:
+Without FlyMyAI tools, never claim success, invent tools or substitute native sharing:
 
 1. Sign up: https://app.flymy.ai/signup
-2. Connect a service: https://app.flymy.ai/mcp-configs#notion (any slug); a signed-out user signs up and lands back there. Another account of it: **+ Account**, or `add_tool` with an `alias`.
-3. Share it there: My MCPs -> **Share** -> email and 1-30 days -> send (listed at https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email> via FlyMyAI" means this personal MCP sharing, not Notion's own sharing.
-4. Or connect this assistant (sign-in, no key): Claude Code, `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai/Claude Desktop, Settings -> Connectors -> Add custom connector. Add `?profile=compact` (or `FlyMy-Tool-Profile: compact`) for the 28-tool mode (`platform_search`/`platform_inspect`/`platform_read`/`platform_apply`).
+2. Connect a service: https://app.flymy.ai/mcp-configs#notion (any slug); signed-out users sign up and return there. Another account: **+ Account**, or `add_tool` with `alias`.
+3. Share it there: My MCPs -> **Share** -> email + 1-30 days -> send (https://app.flymy.ai/mcp-configs?tab=shared). "Share my Notion with <email> via FlyMyAI" means personal MCP sharing, not Notion's own sharing.
+4. Or connect this assistant (sign-in, no key): Claude Code `claude mcp add --transport http flymyai https://mcp-agents.flymy.ai/mcp` then `/mcp` -> Authenticate (headless: `claude mcp login flymyai --no-browser`); claude.ai/Claude Desktop Settings -> Connectors -> Add custom connector. Add `?profile=compact` (`FlyMy-Tool-Profile: compact`) for 28-tool mode (`platform_search`/`platform_inspect`/`platform_read`/`platform_apply`).
 
-Key clients use that URL (`FLYMYAI_MCP_URL`) + `X-API-Key` (or Bearer) from a secret manager, never pasted into chat; no browser: device code login. Without MCP, use REST only with an authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run must use an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
+Key clients use `FLYMYAI_MCP_URL` + `X-API-Key` (or Bearer) from a secret manager, never pasted in chat; no browser: device code login. Without MCP, use REST only with authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run must use an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
 
-Discover services/models with `search_tools`/`list_*` first. Discovery is not success.
-
-Guides: https://flymy.ai/use-cases/. MCPs: https://flymy.ai/mcp/
+Discover services/models with `search_tools`/`list_*` first. Discovery is not success. Guides: https://flymy.ai/use-cases/ | MCPs: https://flymy.ai/mcp/
 
 ## Build a project
 
-1. `whoami` - FlyMyAI is connected, and to which account.
-2. Use `search_tools` for each step, then `get_tool_schemas` for exact fields.
-3. If a service needs setup (`access: setup_required`), `add_tool`; the user finishes the hosted link; confirm with `list_configured_tools`.
-4. Every agent lives in a project (no `create_agent`): `projects_plan`, then on the user's OK `projects_create` with the task as `brief`. It returns `url` (give it to the user), `agent` and `chat`.
+1. `whoami` - confirm FlyMyAI account.
+2. `search_tools` per step, then `get_tool_schemas` for exact fields.
+3. If `access: setup_required`, `add_tool`; user finishes hosted link; confirm via `list_configured_tools`.
+4. Every agent lives in a project (no `create_agent`): `projects_plan`, then on the user's OK `projects_create` with the task as `brief` -> returns `url` (give user), `agent`, `chat`.
 5. Poll `get_run` on `chat` until `poll_complete=true`; `read_run_result` if truncated.
-6. Refine in that chat (`append_message`) until the user accepts one run.
-7. Price it: `get_execution_price` with `cost_options=true` (helpers included). Each frozen run costs about as much. Ask the user its `question`: original or a cheaper option (an estimate; `warnings` show waste to cut).
-8. `freeze_agent` the picked run; poll `get_compilation` until `status=compiled`; then make the option's `apply` calls (`update_agent` answers `new_version`).
-9. `run_frozen` (a cheaper option: its `new_version` id, same inputs) with a new `operation_key`; poll `get_run`; then `set_live_version`.
-10. Ship: a schedule (`update_compilation`), a webhook (`triggers_v1_create`), a public template (`set_agent_public`), a subagent of a lead, or a product deployment.
+6. Refine in `chat` (`append_message`) until user accepts one run.
+7. Price: `get_execution_price(cost_options=true)` (helpers included); ask user its `question` (original vs cheaper; `warnings` show waste to cut).
+8. `freeze_agent` picked run; poll `get_compilation` until `status=compiled`; run option's `apply` calls (`update_agent` returns `new_version`).
+9. `run_frozen` (cheaper option: `new_version` id, same inputs) with new `operation_key`; poll `get_run`; `set_live_version`.
+10. Ship: schedule (`update_compilation`), webhook (`triggers_v1_create`), public template (`set_agent_public`), subagent of a lead, or product deployment.
 11. Media: `recommend_model`, `get_model_schema`, `get_pricing`, `run_model`; if `running`, `get_model_result`.
 
 |Section|Docs|
@@ -156,22 +152,9 @@ current `expected_revision`.
 
 ### Shared connections and your own MCP servers
 
-Personal MCP sharing gives the recipient every shared action of one connection,
-reads and writes, on the owner's account. `invite_mcp_user` shares it by email
-or teammate `member_id` after the user confirms connection, recipient and period;
-`accept_mcp_invitation` only after the user agrees to pay for their own calls;
-`revoke_mcp_access` stops a share. Accepted shares appear under `shared_with_me`
-in `list_configured_tools`: check it before saying a service is not connected,
-and call one with `call_shared_mcp` and a stable `operation_key`. The owner's
-credentials never leave FlyMyAI. Tool annotations say which
-actions only read. Details: https://docs.flymy.ai/agents/guides/mcp-personal-sharing
+Personal MCP sharing gives the recipient every shared action of one connection (reads+writes) on the owner's account. `invite_mcp_user` shares by email/teammate `member_id` after user confirms connection, recipient, period; `accept_mcp_invitation` only after user agrees to pay for their own calls; `revoke_mcp_access` stops it. Accepted shares appear under `shared_with_me` in `list_configured_tools` (check before saying unconnected) and run via `call_shared_mcp` + stable `operation_key`. Owner credentials never leave FlyMyAI; tool annotations mark read-only actions. Details: https://docs.flymy.ai/agents/guides/mcp-personal-sharing
 
-For an MCP server not in search, call `add_mcp_server` (OAuth:
-`auth_type:"oauth"`, then `authorize_mcp_server`, give the user its
-`authorize_url`), then `connect_mcp_server`; use `discovered_tools` only at
-`status:"connected"`. Call it with `call_mcp_server` (`server_id`, `action`,
-exact `arguments`, stable `operation_key`, sent as `Idempotency-Key`).
-Details: https://docs.flymy.ai/agents/guides/mcp-servers
+For an MCP server not in search: `add_mcp_server` (OAuth: `auth_type:"oauth"`, then `authorize_mcp_server` -> give `authorize_url`), then `connect_mcp_server`; use `discovered_tools` only at `status:"connected"`. Call via `call_mcp_server` (`server_id`, `action`, exact `arguments`, stable `operation_key`, sent as `Idempotency-Key`). Details: https://docs.flymy.ai/agents/guides/mcp-servers
 
 ## Models - discover, price, run
 
@@ -189,27 +172,16 @@ Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Ch
 
 Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending (`deepseek-v4_1-flash` is older). Guide: https://docs.flymy.ai/api/model-proxy
 
-Model REST inputs are model-specific `multipart/form-data`, not JSON; read
-`https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From
-`/predict/stream/`, concatenate `output_data.output` chunks and check body-level
-status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints
-Python SDK returns images as base64; prefer URL or async outputs for large media:
-https://docs.flymy.ai/clients/python
-Usage: `GET https://api.flymy.ai/api/v2/usage` over a bounded range (lags 20+ s).
+Model REST inputs are model-specific `multipart/form-data`, not JSON; read `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From `/predict/stream/`, concatenate `output_data.output` chunks and check body-level status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints. Python SDK returns base64 images; prefer URL/async outputs for large media: https://docs.flymy.ai/clients/python. Usage: `GET https://api.flymy.ai/api/v2/usage` (bounded range, lags 20+ s).
 
-TypeSafe Jev 1.13 answers typed questions (Choice, Noul, Score):
-`typesafe_jev.decide` in agents or `make_typed_decision`. Guide:
-https://docs.flymy.ai/guides/typesafe-jev
+TypeSafe Jev 1.13 (Choice, Noul, Score): `typesafe_jev.decide` in agents or `make_typed_decision`. Guide: https://docs.flymy.ai/guides/typesafe-jev
 
 ## Agents - create, run, freeze, schedule
 
 Agents are made with projects; refine with `update_agent`, reuse with new inputs.
 Pick `model`/`effort` from `list_agent_models` (cost-1 for helpers), `web_search` from `list_web_search_engines`. Published agents run via REST/SDK. Individual accounts can connect a personal Gemini key (incl. Google AI Ultra credits) at https://app.flymy.ai/account#llm-connections with backup keys and `llm_connection.quota_low`/`llm_connection.quota_exhausted` alerts.
 
-For file instructions, create/update with `user_prompt_source:{"agent_file_id":id}`
-instead of `user_prompt`; `get_agent` returns the pinned source. Large instructions
-and reports use `read_payload` ranges or `flymy.iter_payload` streams verified by
-size and SHA-256: https://docs.flymy.ai/agents/guides/serverless-agents
+File instructions: `user_prompt_source:{"agent_file_id":id}` instead of `user_prompt` (`get_agent` returns pinned source). Large instructions/reports: `read_payload` ranges or `flymy.iter_payload` streams verified by size+SHA-256: https://docs.flymy.ai/agents/guides/serverless-agents
 
 ```text
 run_agent({"agent_id":agent.uuid,"message":"Run the health check.",
@@ -217,45 +189,18 @@ run_agent({"agent_id":agent.uuid,"message":"Run the health check.",
 run_frozen({"compilation_id":frozen.id,"operation_key":"health-frozen-<uuid>"})
 ```
 
-Runs return `id`, `status`, `run_seq`, `subagent_limits` and `engine`. Poll `get_run` with
-`since` until `poll_complete=true`; its 4 KiB previews (`result`, `error`, closing
-`reply`) carry `size_bytes`, `sha256` and `ref`; `deliverable` (`result`, `reply`,
-`none`) names the answer's field. Read more with
-`read_run_result({"execution_id":run.id,"ref":page.result.ref})` (`reply.ref` too),
-advancing `offset=next_offset` until `complete=true`; verify `sha256`. Send the first
-task as `run_agent.message` (part of the run's idempotency identity). SDK
-`runs.append_message` retries with `idempotency_key`:
-https://docs.flymy.ai/agents/sdk/python#follow-up
+Runs return `id`, `status`, `run_seq`, `subagent_limits`, `engine`. Poll `get_run` with `since` until `poll_complete=true`; 4 KiB previews (`result`, `error`, closing `reply`) carry `size_bytes`, `sha256`, `ref`; `deliverable` (`result`/`reply`/`none`) names the answer field. Read more via `read_run_result({"execution_id":run.id,"ref":page.result.ref})` (`reply.ref` too), advancing `offset=next_offset` until `complete=true`; verify `sha256`. Send first task as `run_agent.message` (part of idempotency identity). SDK `runs.append_message` retries with `idempotency_key`: https://docs.flymy.ai/agents/sdk/python#follow-up
 
 Define `input_schema` + `{{ placeholders }}` in `user_prompt`; pass `variables` later. File inputs take public https, `client.files.upload(path).url` or `upload_file` links only. Freeze takes `execution_id` + optional `guidance` (<=20,000 chars); returns `compilation.id`, `instruction_md`, schemas, frozen test, integration code. Don't re-freeze a completed frozen test.
 
 `schedule_agent` freezes+schedules once (`execution_id`, `cron_schedule`, `timezone`, `schedule_variables`); edit via `update_compilation` (`cron_schedule:""` unschedules) with stable `operation_key`. Three consecutive failures pause+notify; fix cause, set `schedule_paused:false` (`true` pauses, keeps cron).
 
-A freeze becomes live. `save_instruction_version` saves an edited
-`instruction_md` as a draft; test its `compilation_id` with `run_frozen`, then
-`set_live_version` (an older version rolls back). Runs without an explicit
-version and schedules use the live version (`list_compilations`, `is_live=true`).
-A version keeps its `engine`, model, effort, web search, tools and skills (`pins`):
-`update_agent` on an agent with a live version answers `new_version` (not live).
-A removed tool stops in every version at once (no new version).
-`list_agent_versions` lists versions newest first (`next_cursor`);
-`get_compilation` opens one. Revoke retained browser media consent
-with `update_compilation`, `browser_media_consent:{"purposes":[]}`.
-`upload_agent_file` attaches a file up to 1 MiB; a retry with its `operation_key`
-adds no second file.
+A freeze becomes live. `save_instruction_version` saves edited `instruction_md` as draft; test `compilation_id` via `run_frozen`, then `set_live_version` (older version rolls back). Runs without explicit version and schedules use live (`list_compilations`, `is_live=true`). Each version keeps `engine`, model, effort, web search, tools, skills (`pins`); `update_agent` on an agent with a live version returns `new_version` (not live). Removing a tool stops it in every version at once (no new version). `list_agent_versions` lists newest first (`next_cursor`); `get_compilation` opens one. Revoke retained browser media consent via `update_compilation` `browser_media_consent:{"purposes":[]}`. `upload_agent_file` attaches <=1 MiB (retry with same `operation_key` adds no duplicate).
 
-Run a freeze as its owner via `POST /compilations/{id}/run-instruction/` under
-`/api/v1/agents/`, with `Idempotency-Key`; poll `/executions/{id}/status/?since=`.
-Product customers use deployments below. SDK `AgentClient` authors, runs and
-freezes agents; `client.compilations` manages versions; scheduling is REST/MCP.
+Owner freeze REST: `POST /api/v1/agents/compilations/{id}/run-instruction/` with `Idempotency-Key`; poll `/executions/{id}/status/?since=`. Customers use deployments below. SDK `AgentClient` authors/runs/freezes; `client.compilations` manages versions; scheduling is REST/MCP.
 
-### Native events
-
-`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts the
-Live version on Granola or Telegram Bot events (`triggers_v1_catalog`); Granola
-needs `scopes`. Read `source.status`; `triggers_v1_activate` recovers it;
-`projects_get` lists them in `triggers`. Payload:
-`trigger.webhook`. https://docs.flymy.ai/agents/guides/native-events
+## Native events
+`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts Live version on Granola or Telegram Bot events (`triggers_v1_catalog`; Granola needs `scopes`). Read `source.status`; `triggers_v1_activate` recovers; `projects_get` lists `triggers`. Payload: `trigger.webhook`. https://docs.flymy.ai/agents/guides/native-events
 
 ## Subagents - a lead runs your other agents
 
@@ -263,36 +208,24 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 
 ## Projects - one config with pages, agents, storage and budgets
 
-`projects_create` applies `plan_token` with `brief`/`model`/`effort` (from `list_agent_models` `effort_options`, omit if empty; omitted/null/blank = defaults; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
+`projects_create` applies `plan_token` with `brief`/`model`/`effort` (`list_agent_models` `effort_options`; omit if empty; omitted/null/blank = defaults; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` in both calls or workspace **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings saved versions, files, `examples/`, no schedules).
-New project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`"prod"`|`"preview"`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5-min owner preview), `projects_promote` (promote/switch). Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs/`, `/traces/`, `/traces/<trace_id>/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
-Site SDK: `flymy.callWithMeta(name, input)` returns `traceId`; rejected `flymy.call` exposes `error.traceId`. Model routes (`page_call:model`, `server_call:model`) accept `audio_data_url` (WAV/MP3/OGG/WebM) and `thinking_level` (`low`/`medium`/`high`); servers can call `elevenlabs.speech_to_text`.
-Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` + approval URL on escalations); manual/cron/webhook/poll triggers. GPU/CPU servers (Beta, 0% markup): `compute_catalog`, `compute_plan`, `compute_apply`, `compute_get`, `compute_logs` (live logs/health without waking sleeping servers), `compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming).
+Project's agent delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`"prod"`|`"preview"`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5-min owner preview), `projects_promote` (promote/switch). Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs/`, `/traces/`, `/traces/<trace_id>/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
+Site SDK: `flymy.callWithMeta(name, input)` returns `traceId` (`error.traceId` on rejected `flymy.call`); `flymy.resourceStatus(route)` & `flymy.wake(route)` inspect/wake GPU routes (owner-only or visitor self-pay). HTTP server calls: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`) accept `audio_data_url` (WAV/MP3/OGG/WebM) & `thinking_level` (`low`/`medium`/`high`); servers can call `elevenlabs.speech_to_text`.
+Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` + approval URL on escalations); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, and `environment: "preview"` on `flow_run`/`flow_head`/`flow_test`/`executions_list`/`execution_trace`.
+GPU/CPU servers (Beta, 0% markup): `compute_catalog`/`compute_plan`/`compute_apply`/`compute_list`/`compute_get`/`compute_logs` (no wake on sleep)/`compute_stop` (`rented-server@1.10`, `site-bridge@1.2` streaming). `power: {policy: manual|on_request|scheduled|always_on}` deploys GPUs off ($0/h); wake/stop individually via `projects_start`/`projects_stop(resource=...)` or `/projects/{id}/resources/{name}/wake|stop/`. `compute_get`/`compute_list`/`projects_get`/`apps_status` and `503 resource_warming` (`Retry-After`) report startup phases (`provisioning`/`downloading_weights`/`loading_model`/`warming`/`failing_over`/`serving`) & `lease` (`mode`, `extendable`, `max_ttl_seconds`, `remaining_seconds`).
 Details: https://docs.flymy.ai/agents/guides/projects
 
-`apps_secrets_list` reads names/status, never stored values. Use the exact app
-`owner/name`; never put values in chat. `apps_secrets_generate` creates only an
-absent value; repeats keep it. `apps_secrets_delete` removes it. Ask before writes.
+`apps_secrets_list` reads names/status, never stored values. Use exact app `owner/name`; never put values in chat. `apps_secrets_generate` creates only an absent value (repeats keep it); `apps_secrets_delete` removes it. Ask before writes.
 
-Compaction saves private archives (`read_context_checkpoint`, older via
-`search_memory` in `context_checkpoints`; isolated runs stay isolated): keep
-decisions, open work and when-to-read notes; old plans grant no new approval.
+Compaction saves private archives (`read_context_checkpoint`, older via `search_memory` in `context_checkpoints`; isolated runs stay isolated): keep decisions, open work, when-to-read notes; old plans grant no new approval.
 
-Artifacts: `create_artifact` (private; `type` from `list_artifact_types`, check its README.md), `publish_artifact_version`
-(only changes: `edits`, `files[].from`), `share_artifact`, `clone_artifact`, `add_artifact_member`. On "<link>
-add these things to the artifact: ..." call `get_artifact` and follow `next`:
-owner/editor publish beside live (`publish: false`, `base_version`, give `page_url`), live only on "and update current version";
-others clone. Sites: `publish_site`, `share_site`, `invite_to_site`, `get_site_usage` (sponsor or visitor pays within caps; `then: stop`
-covers signed-in visitors). One link per object (`url`: `/sites/<id>`, `/artifacts/<id>`): owner/invitees always, anyone while sharing
-is on (page only, never versions/files/history; live files stay reachable; copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
+Artifacts: `create_artifact` (private; `type` from `list_artifact_types`, check README.md), `publish_artifact_version` (changes only: `edits`, `files[].from`), `share_artifact`, `clone_artifact`, `add_artifact_member`. On "<link> add these things to the artifact: ..." call `get_artifact` and follow `next`: owner/editor publish beside live (`publish: false`, `base_version`, give `page_url`), live only on "and update current version"; others clone. Sites: `publish_site`, `share_site`, `invite_to_site`, `get_site_usage` (sponsor/visitor pays within caps; `then: stop` covers signed-in visitors). One link per object (`url`: `/sites/<id>`, `/artifacts/<id>`): owner/invitees always, anyone while sharing is on (page only, never versions/files/history; live files stay reachable; copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 
 ## Templates
-
-Only on request: `set_agent_public` (`preview`: auto or `update_agent`).
-Fork/adapt/freeze: `copy_agent` (lead brings subagents).
-Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-- FlyMy Remix (https://app.flymy.ai/templates/flymy-jitsu, no sign-in needed, `?mode=build`, REST `/api/v1/agents/jitsu/runs/`): recast people in a clip (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 4-30 s); saves to My generations and All files.
-Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% template markup; pick scope and budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
+On request only: `set_agent_public` (`preview`: auto or `update_agent`). Fork/adapt/freeze: `copy_agent` (lead brings subagents). Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
+- FlyMy Remix (https://app.flymy.ai/templates/flymy-jitsu, no sign-in, `?mode=build`, REST `/api/v1/agents/jitsu/runs/`): recast people (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 4-30 s) -> My generations + All files.
+Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% markup; pick scope+budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
 
@@ -332,19 +265,16 @@ same agent, frozen version, deployment, and billed owner.
 
 ## Browser Use - real browser tasks
 
-`run_browser_task` drives a remote browser (default `gpt-6-luna`, fastest
-`bu-ultrafast`); `wait_for_browser_task` only reads; `send_task` continues, even
-a running task; `stop_browser_task` ends a session.
+`run_browser_task` drives a remote browser (default `gpt-6-luna`, fastest `bu-ultrafast`); `wait_for_browser_task` only reads; `send_task` continues (even running); `stop_browser_task` ends session.
 
-- Use the same existing public `execution_id` and exact connection throughout.
-- Never put passwords in prompts. **Create saved browser** (or `client.tools.create_browser_profile`) binds a profile to the connection; the user signs in once in the live view. After an unknown result or 409 use `reconcile_browser_profile`, never create again. A second account needs a second connection; end with `stop_browser_task(strategy="session")`.
-- `live_url`, `live_url_clean` and `share_url` are full-control credentials for the requesting user only, never published or logged; `set_browser_share_link` makes a public read-only replay only when the user asks.
-- Media becomes durable only via `get_browser_recording(persist=true)`, `recover_browser_artifact` or `download_browser_file` (256 MiB budget). Show the signed `ALLOW_BROWSER_USE_*` lines, stop, and repeat with the user's token; never invent it. Tokens are one-time, short-lived, execution-bound, connection-bound, and request-bound.
-- A status or recording is not proof of a download or that a social site works.
+- Keep the same existing public `execution_id` and exact connection throughout.
+- Never put passwords in prompts. **Create saved browser** (or `client.tools.create_browser_profile`) binds a profile to the connection; user signs in once in live view. After unknown result or 409 use `reconcile_browser_profile`, never create again. Second account needs second connection; end with `stop_browser_task(strategy="session")`.
+- `live_url`, `live_url_clean`, `share_url` are full-control credentials for the requesting user only, never published/logged; `set_browser_share_link` makes a public read-only replay only on request.
+- Media persists only via `get_browser_recording(persist=true)`, `recover_browser_artifact` or `download_browser_file` (256 MiB budget). Show signed `ALLOW_BROWSER_USE_*` lines, stop, repeat with user's token (never invent; one-time, short-lived, execution-bound, connection-bound, and request-bound).
+- Status or recording is not proof of download or that a social site works.
 
 ## Your own model on GPU - FlyMyAI CLI
-
-Auto-scaling GPU endpoint: `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (never ask password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
+Auto-scaling GPU endpoint: `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (no password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
 
 ## Auth, errors, and resource discipline
 
@@ -363,22 +293,10 @@ An explicitly invalid API key is refused at MCP initialization with 401, before
 a session opens. Create a key or sign in with OAuth. Headless OAuth
 authorization codes last 5 minutes and remain single-use and PKCE-bound.
 
-403 is a key or balance problem (Agents also use 402 for balance); read the body.
-Direct tool calls (`execute_tool`, REST, compiled and scheduled runs) are charged
-like agent runs; at an empty balance a paid call gets 402 `insufficient_balance`
-before it runs, with `shortfall_usd` and `top_up_url`; `create_top_up_link`
-(whole dollars) makes a checkout link for the user, never pay yourself. 404 is an
-inaccessible ID, 409 an idempotency or state conflict, 400 field validation, 5xx
-retryable only when the operation is safe. Avoid account-wide lists in request paths,
-bound concurrency and timeouts, cap files before decode. When live behavior
-conflicts with this file, make one bounded read-only probe and report it. Report a
-failing or missing tool, a wrong result or a wrong guide once with
-`send_feedback`, without secrets or personal data.
+403 is a key/balance problem (Agents also use 402); read the body. Direct tool calls (`execute_tool`, REST, compiled/scheduled runs) bill like agent runs; empty balance returns 402 `insufficient_balance` before running, with `shortfall_usd` and `top_up_url`; `create_top_up_link` (whole dollars) makes a checkout link for the user, never pay yourself. 404 = inaccessible ID, 409 = idempotency/state conflict, 400 = validation, 5xx retryable only when safe. Avoid account-wide lists in request paths, bound concurrency/timeouts, cap files before decode. When live behavior conflicts with this file, make one bounded read-only probe and report it. Report a failing/missing tool, wrong result or wrong guide once via `send_feedback` (no secrets/personal data).
 
 ## Install and update
-
-Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, then `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` containing `@AGENTS.md`).
+Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` with `@AGENTS.md`).
 
 ## Release maintainers only
-
-A personal user does not need to learn it. Release contract (`/agent-guide-release.json`), fixtures and gates: https://docs.flymy.ai/agents/guides/release-gates - never build a smoke agent beside a requested worker.
+A personal user does not need to learn it. Release contract (`/agent-guide-release.json`), fixtures, gates: https://docs.flymy.ai/agents/guides/release-gates - never build a smoke agent beside a requested worker.
