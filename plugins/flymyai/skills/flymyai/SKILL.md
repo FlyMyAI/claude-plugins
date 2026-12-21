@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.24.9"
+  version: "2.25.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.24.9 (2026-12-21). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.25.0 (2026-12-21). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -212,10 +212,11 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 `projects_create` applies `plan_token` with `brief`/`model`/`effort` (`list_agent_models` `effort_options`; omit empty; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` or **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings versions, files, `examples/`, no schedules).
 Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`prod`|`preview`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5m preview), `projects_promote`. Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs|traces/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
-Site SDK: `flymy.callWithMeta(name, input)` returns `traceId` (`error.traceId` on reject); `flymy.resourceStatus(route)` & `flymy.wake(route)` inspect/wake GPU routes (owner/visitor self-pay). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
-Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` approval URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_run`/`flow_head`/`flow_test`/`executions_list`/`execution_trace`.
-GPU/CPU (Beta, 0% markup): `compute_catalog`/`compute_plan`/`compute_apply`/`compute_list`/`compute_get`/`compute_logs` (no wake)/`compute_stop` (`rented-server@1.10`, `site-bridge@1.2` stream). `power.policy` (`manual|on_request|scheduled|always_on`) parks GPUs ($0/h); `projects_start`/`projects_stop(resource=...)` or `/projects/{id}/resources/{name}/wake|stop/`. Status/`503 resource_warming` (`Retry-After`): startup `phase` & `lease` (`max_ttl_seconds`, `remaining_seconds`).
-Zero-YAML UX: users don't know config fields. Before `apps_plan`, auto-measure/fill GPU/price/TTL (`compute_catalog`), payload bytes (`max_request_kb`), `idle_stop`, Flow `requires`, `preview` first; ask plainly only wake policy, guest self-pay vs sponsor cap, cron pre-warm.
+Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
+Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
+Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`). CPU tiers (`stack-{node,python,static}@1`): explicit `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` with inline `files:` (~64 KiB compressed) + `readiness:{http:/ping}` (`204`->`200`). `power.policy` (`manual|on_request|scheduled|always_on`) parks GPUs ($0/h); `projects_{start,stop}(resource=...)`; `503 resource_warming` carries `phase` & `lease`.
+Sandboxes (`flymy/sandbox@1.2.0`): CPU & GPU (`gpu_count`, `gpu_memory_gb`, PyTorch/CUDA), 4/viewer, `detached:true` + `sandbox_command_status`, binary/0-byte files, `sandbox_snapshot_create`/`from_snapshot`.
+Zero-YAML UX: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask plainly only wake policy, guest self-pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
 
 `apps_secrets_list` reads names/status, never stored values. Use exact app `owner/name`; never put values in chat. `apps_secrets_generate` creates only an absent value (repeats keep it); `apps_secrets_delete` removes it. Ask before writes.
@@ -276,26 +277,21 @@ same agent, frozen version, deployment, and billed owner.
 - Status or recording is not proof of download or that a social site works.
 
 ## Your own model on GPU - FlyMyAI CLI
-Auto-scaling GPU endpoint: `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`, `predict()`), `fma login` (no password in chat), `fma deploy`, `fma logs`, `fma update`, `fma delete`.
+Auto-scaling GPU endpoint: `pip install git+https://github.com/flymyai/fma-custom-models.git`; `fma init my_model` (`model.py`: `initialize()`/`predict()`), `fma login` (no password in chat), `fma deploy|logs|update|delete`.
 
 ## Auth, errors, and resource discipline
 
-Never print, echo, or read back credentials or the environment (`env`,
-`printenv`, `echo $KEY`); reference secrets only as variables. REST uses
-`X-API-KEY`; models are at `https://api.flymy.ai`, keys at
-`https://app.flymy.ai/developers`, docs at `https://docs.flymy.ai`.
+Never print/read credentials or env (`env`, `printenv`, `echo $KEY`); reference only as variables. REST: `X-API-KEY`; models `https://api.flymy.ai`, keys `https://app.flymy.ai/developers`, docs `https://docs.flymy.ai`.
 
-- Every run submission requires an explicit caller-owned retry identity. MCP `run_agent` and `run_frozen` require a nonblank printable ASCII `operation_key` of at most 255 characters with no leading or trailing spaces. REST task runs (`/tasks/{id}/run-loop/`), compilation runs (`/compilations/{id}/run-instruction/`), and deployment runs (`/deployments/{id}/run/`) send the same value as `Idempotency-Key`. Neither gateway nor backend generates a fallback. Reserve it with the request before dispatch, reuse it only for the identical request, and use a new key per logical run.
-- Sandbox `flymy.tool(..., operation_key=...)`, paid inference (`analyze_media`, `make_typed_decision`, non-chat `run_model`), writes and delegation share one key rule: another body under a used key gets 409 `idempotency_key_reused`; provider `request_id` is separate. After an ambiguous outcome, reconcile the original operation, never redispatch it under a new key.
-- MCP `create_mcp_resource_set` and `create_agent_group` are durable creates and require their own caller-owned `operation_key`. Their REST collection POSTs require the same value in `Idempotency-Key`. The same key and body replay the original response; a changed body returns 409. After a lost response, retry that body with that key, never a new key.
-- A REST replay returns the same execution for 2 days; later reuse can create a new one, and a concurrent replay can return 409.
-- `freeze_agent`, deployment creation, and `connect-session` have no replay key: record an audit label and the request before dispatch, persist returned IDs, reconcile a lost response by bounded reads, and report an unknown outcome instead of cloning.
+- Every run needs a caller-owned retry key: MCP `run_agent` and `run_frozen` require a nonblank printable ASCII `operation_key` (<=255 chars, no leading or trailing spaces); REST `/tasks/{id}/run-loop/`, `/compilations/{id}/run-instruction/`, `/deployments/{id}/run/` send it as `Idempotency-Key`. Neither gateway nor backend generates a fallback. Reserve before dispatch; reuse only for identical body; new key per logical run.
+- Sandbox `flymy.tool(..., operation_key=...)`, paid inference (`analyze_media`, `make_typed_decision`, non-chat `run_model`), writes and delegation share this rule: changed body on a used key -> 409 `idempotency_key_reused`; provider `request_id` is separate. Reconcile ambiguous outcomes; never redispatch under a new key.
+- MCP `create_mcp_resource_set` and `create_agent_group` are durable creates and require their own caller-owned `operation_key`. Their REST collection POSTs require the same value in `Idempotency-Key`. Identical replay returns original response; changed body -> 409; retry lost responses with same key+body.
+- REST replays return the same execution for 2 days; later reuse can create a new one, concurrent replay can return 409.
+- `freeze_agent`, deployment creation, and `connect-session` have no replay key: record audit label + request before dispatch, persist returned IDs, reconcile lost responses via bounded reads, never clone.
 
-An explicitly invalid API key is refused at MCP initialization with 401, before
-a session opens. Create a key or sign in with OAuth. Headless OAuth
-authorization codes last 5 minutes and remain single-use and PKCE-bound.
+Invalid API keys fail at MCP init with 401 before a session opens. Create a key or sign in with OAuth. Headless OAuth auth codes last 5 min, single-use, PKCE-bound.
 
-403 is a key/balance problem (Agents also use 402); read the body. Direct tool calls (`execute_tool`, REST, compiled/scheduled runs) bill like agent runs; empty balance returns 402 `insufficient_balance` before running, with `shortfall_usd` and `top_up_url`; `create_top_up_link` (whole dollars) makes a checkout link for the user, never pay yourself. 404 = inaccessible ID, 409 = idempotency/state conflict, 400 = validation, 5xx retryable only when safe. Avoid account-wide lists in request paths, bound concurrency/timeouts, cap files before decode. When live behavior conflicts with this file, make one bounded read-only probe and report it. Report a failing/missing tool, wrong result or wrong guide once via `send_feedback` (no secrets/personal data).
+403 = key/balance (Agents also 402); read body. Direct tool calls (`execute_tool`, REST, compiled/scheduled) bill like agent runs; empty balance -> 402 `insufficient_balance` (`shortfall_usd`, `top_up_url`); `create_top_up_link` (whole dollars) makes a checkout link, never pay yourself. 404 = inaccessible ID, 409 = idempotency/state conflict, 400 = validation, 5xx retryable only when safe. Avoid account-wide lists, bound concurrency/timeouts, cap files before decode. On doc/live conflict: one bounded read-only probe and report. Report bugs/gaps once via `send_feedback` (no secrets/PII).
 
 ## Install and update
 Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` with `@AGENTS.md`).
