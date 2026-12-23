@@ -10,7 +10,7 @@
       "name": "flymyai",
       "source": "./plugins/flymyai",
       "description": "FlyMyAI Headless Cloud: the remote Agents MCP (sign in, no key) and the FlyMyAI skill. Generate images, video and audio, call your connected services, get web data, and build, run and schedule cloud agents.",
-      "version": "2.25.23"
+      "version": "2.25.24"
     }
   ]
 }
