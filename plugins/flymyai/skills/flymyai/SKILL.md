@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.25.24"
+  version: "2.25.25"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.25.24 (2026-12-23). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.25.25 (2026-12-23). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -214,7 +214,7 @@ Clone: `template=app:<owner>/<app>` or **Clone** (private resources/budget; no d
 Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`prod`|`preview`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5m preview), `projects_promote`. Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs|traces/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
 Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
-Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`). CPU tiers (`stack-{node,python,static}@1`): explicit `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` with inline `files:` (~64 KiB compressed) + `readiness:{http:/ping}` (`204`->`200`). `power.policy` (`manual|on_request|scheduled|always_on`) parks GPUs ($0/h); `projects_{start,stop}(resource=...)`; switch per-resource mode (`always_on|auto|always_off`) via `POST /api/v1/agents/projects/<id>/resources/<name>/power/` and poll runtime via `GET /api/v1/agents/projects/<id>/health/?fields=runtime`; `503 resource_warming` carries `phase` & `lease`.
+Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`); compact schema: `apps_catalog(section="index"|<group>|<id>)`. CPU (`stack-{node,python,static}@1`): `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` (`files:` ~64 KiB, `readiness:{http:/ping}` `204`->`200`; `gpu:{classes:[...],count:1}`). `power.policy` (`manual|on_request|scheduled|always_on`, $0/h parked); `projects_{start,stop}(resource=...)`, `projects_resource_power(mode=always_on|auto|always_off)`, `health/?fields=runtime`; `503 resource_warming` has `phase` & `lease`.
 Sandboxes (`flymy/sandbox@1.2.0`): CPU & GPU (`gpu_count`, `gpu_memory_gb`, PyTorch/CUDA), 4/viewer, `detached:true` + `sandbox_command_status`, binary/0-byte files, `sandbox_snapshot_create`/`from_snapshot`.
 Zero-YAML UX: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask plainly only wake policy, guest self-pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
