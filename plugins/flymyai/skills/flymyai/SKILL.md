@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.25.25"
+  version: "2.25.27"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.25.25 (2026-12-23). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.25.27 (2026-12-23). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -169,7 +169,7 @@ run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"
 
 `recommend_model` accepts multilingual prompts and returns summary cards (`limit` 1-25, default 5; `offset`, `category`, `max_price_usd`; `detail:"full"`). Use `get_model_schema`, `get_pricing`, `prepare_file_upload` (out-of-band media/VLM/ZIP uploads; `files_tree` pages by 50, `download_file` defaults to `metadata`), `flymyai_models`, `list_media_models` or `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key). Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`, `sound-effects`; `url`s expire in 15 min (`url_expires_at`).
 
-Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching/streaming there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
+Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`, with `tools`/`tool_choice`, `max_tokens`, real `finish_reason`, `thought_signature` passthrough, and `401`/`402`/`404` status codes; set `maxRetries: 0` in Vercel AI SDK). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching/streaming there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
 
 Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending (`deepseek-v4_1-flash` is older). Guide: https://docs.flymy.ai/api/model-proxy
 
@@ -215,7 +215,7 @@ Delegates to helpers. `projects_save` saves version, helpers first; on `contract
 Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
 Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`); compact schema: `apps_catalog(section="index"|<group>|<id>)`. CPU (`stack-{node,python,static}@1`): `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` (`files:` ~64 KiB, `readiness:{http:/ping}` `204`->`200`; `gpu:{classes:[...],count:1}`). `power.policy` (`manual|on_request|scheduled|always_on`, $0/h parked); `projects_{start,stop}(resource=...)`, `projects_resource_power(mode=always_on|auto|always_off)`, `health/?fields=runtime`; `503 resource_warming` has `phase` & `lease`.
-Sandboxes (`flymy/sandbox@1.2.0`): CPU & GPU (`gpu_count`, `gpu_memory_gb`, PyTorch/CUDA), 4/viewer, `detached:true` + `sandbox_command_status`, binary/0-byte files, `sandbox_snapshot_create`/`from_snapshot`.
+Sandboxes (`flymy/sandbox@1.2.0`): CPU & GPU (`gpu_count`, `gpu_memory_gb`, PyTorch/CUDA), 4/viewer, `detached:true` + `sandbox_command_status`, binary/0-byte files, timed-out commands terminate process group (`status:"timed_out"`, `exitCode:124`), app/viewer-scoped 30-day snapshots (`sandbox_snapshot_create`/`from_snapshot`, standalone `sandbox_snapshot_list`/`sandbox_snapshot_delete`). App Storage accepts `application/octet-stream` (attachment + `nosniff`) and NFC Unicode paths; hosted sites/artifacts serve Brotli/gzip (`Vary: Accept-Encoding`, uncompressed `Range 206`).
 Zero-YAML UX: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask plainly only wake policy, guest self-pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
 
