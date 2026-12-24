@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.25.27"
+  version: "2.26.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.25.27 (2026-12-23). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.26.0 (2026-12-24). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -173,7 +173,7 @@ Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Ch
 
 Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending (`deepseek-v4_1-flash` is older). Guide: https://docs.flymy.ai/api/model-proxy
 
-Model REST inputs are model-specific `multipart/form-data`, not JSON; read `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From `/predict/stream/`, concatenate `output_data.output` chunks and check body-level status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints. Python SDK returns base64 images; prefer URL/async outputs for large media: https://docs.flymy.ai/clients/python. Usage: `GET https://api.flymy.ai/api/v2/usage` (bounded range, lags 20+ s).
+Model REST inputs are model-specific `multipart/form-data`, not JSON; read `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From `/predict/stream/`, concatenate `output_data.output` chunks and check body-level status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints. Python SDK returns base64 images; prefer URL/async outputs for large media: https://docs.flymy.ai/clients/python. Usage: `GET https://api.flymy.ai/api/v2/usage` (bounded range, lags 20+ s). Generation history (gallery, downloads, live running jobs, Reuse in Playground): https://app.flymy.ai/generations (`GET /api/v1/generations/`, `GET /api/v1/generations/<request_id>/`); guide: https://docs.flymy.ai/guides/generations-history.
 
 TypeSafe Jev 1.13 (Choice, Noul, Score): `typesafe_jev.decide` in agents or `make_typed_decision`. Guide: https://docs.flymy.ai/guides/typesafe-jev
 
