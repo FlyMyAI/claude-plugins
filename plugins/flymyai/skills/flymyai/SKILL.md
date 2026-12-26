@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.27.0"
+  version: "2.28.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.27.0 (2026-12-25). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.28.0 (2026-12-25). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -164,7 +164,7 @@ run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"
 
 `recommend_model` takes any language and returns summary cards (`limit` 1-25, default 5; `offset`, `category`, `max_price_usd`; `detail:"full"`). Use `get_model_schema`, `get_pricing`, `prepare_file_upload` (out-of-band media/VLM/ZIP uploads; `files_tree` pages by 50, `download_file` defaults to `metadata`), `flymyai_models`, `list_media_models` or `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key). `analyze_media`: image, video, audio. Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`, `sound-effects`; `url`s expire in 15 min (`url_expires_at`).
 
-Chat models (category `chat`) answer in `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`, with `stream`, `tools`/`tool_choice`, `max_tokens`, real `finish_reason`, `thought_signature` passthrough, and `401`/`402`/`404` status codes; set `maxRetries: 0` in Vercel AI SDK). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
+Chat models (`chat`) answer via `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`: `stream`, `tools`/`tool_choice`, `max_tokens`, `fallback_models`/`X-FlyMy-Fallback-Models` up to 3 backups -> `X-FlyMy-Model-Used`, real `finish_reason`, `thought_signature`, `401`/`402`/`404`; Vercel AI SDK: `maxRetries: 0`). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
 
 Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending. Guide: https://docs.flymy.ai/api/model-proxy
 
@@ -174,8 +174,7 @@ TypeSafe Jev 1.13 (Choice, Noul, Score): `typesafe_jev.decide` in agents or `mak
 
 ## Agents - create, run, freeze, schedule
 
-Agents are made with projects; refine with `update_agent`, reuse with new inputs.
-Pick `model`/`effort` from `list_agent_models` (cost-1 for helpers), `web_search` from `list_web_search_engines`. Published agents run via REST/SDK. Individual accounts can connect a personal Gemini key (incl. Google AI Ultra credits) and backup keys: https://app.flymy.ai/account#llm-connections (alerts `llm_connection.quota_low`/`llm_connection.quota_exhausted`).
+Agents come from projects (`update_agent` refines). Pick `model`/`effort` (`list_agent_models`, cost-1 for helpers), `web_search` (`list_web_search_engines`). Published agents run via REST/SDK. Personal/backup Gemini keys (incl. Google AI Ultra credits): https://app.flymy.ai/account#llm-connections (alerts `llm_connection.quota_low`/`llm_connection.quota_exhausted`).
 
 File instructions: `user_prompt_source:{"agent_file_id":id}` instead of `user_prompt` (`get_agent` returns pinned source). Large instructions/reports: `read_payload` ranges or `flymy.iter_payload` streams verified by size+SHA-256: https://docs.flymy.ai/agents/guides/serverless-agents
 
@@ -206,17 +205,17 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 
 `projects_create` applies `plan_token` with `brief`/`model`/`effort` (`list_agent_models` `effort_options`; omit empty; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` or **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings versions, files, `examples/`, no schedules).
-Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_plan`/`apps_apply`/`apps_status` and `projects_start`/`projects_stop` take `environment` (`prod`|`preview`). Versions: `projects_versions`, `projects_version_get`, `projects_environments`, `projects_preview` (5m preview), `projects_promote`. Inspect: `projects_list`, `projects_get`, `projects_health`, `projects_logs`, `projects_traces`, `projects_trace_get`, `projects_errors` (REST `/projects/<id>/logs|traces/`); `projects_rename`, `projects_set_budget`, `projects_delete` (confirm).
+Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_{plan,apply,status}` & `projects_{start,stop}` take `environment` (`prod`|`preview`). Versions: `projects_{versions,version_get,environments,preview,promote}` (24h preview). Edge sites & DBs: `https://sites.flymyai.net/<site_id>/` (indexable, no iframe); custom domains `/sites/<id>/domains/` + `/verify/`; builds `/apps/sources/<id>/build/`; Neon/Upstash `/apps/databases/provision/`. Guide: https://docs.flymy.ai/agents/guides/edge-sites-and-failover. Inspect: `projects_{list,get,health,logs,traces,trace_get,errors}` (REST `/projects/<id>/logs|traces/`); `projects_{rename,set_budget,delete}` (confirm).
 Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
 Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`); compact schema: `apps_catalog(section="index"|<group>|<id>)`. CPU (`stack-{node,python,static}@1`): `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` (`files:` ~64 KiB, `readiness:{http:/ping}` `204`->`200`; `gpu:{classes:[...],count:1}`). `power.policy` (`manual|on_request|scheduled|always_on`, $0/h parked); `projects_{start,stop}(resource=...)`, `projects_resource_power(mode=always_on|auto|always_off)`, `health/?fields=runtime`; `503 resource_warming` has `phase` & `lease`.
 Sandboxes (`flymy/sandbox@1.2.0`; `sandbox_*` = REST/`calls`, not MCP tools): `size` `micro` (1 vCPU)|`small`|`default`|`large`|`xlarge` (16, KVM), `gpu_count`, `from_snapshot`, `ttl_seconds` 60-18000 (prepaid, rest refunded on stop), 4 at once; no growth past `size`; commands <=300 s, >4 min `detached:true`; `429`/`failed` = retry later: https://docs.flymy.ai/agents/guides/sandboxes. App Storage takes `application/octet-stream` and NFC Unicode paths.
-Zero-YAML UX: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask plainly only wake policy, guest self-pay vs sponsor cap, cron pre-warm.
+Zero-YAML: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask only wake policy, guest pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
 
-`apps_secrets_list` reads names/status, never stored values. Use exact app `owner/name`; never put values in chat. `apps_secrets_generate` creates only an absent value (repeats keep it); `apps_secrets_delete` removes it. Ask before writes.
+`apps_secrets_list` reads names/status only (exact `owner/name`; never values in chat); `apps_secrets_generate` creates if absent; `apps_secrets_delete` removes. Ask before writes.
 
-Compaction saves private archives (`read_context_checkpoint`, older via `search_memory` in `context_checkpoints`; isolated runs stay isolated): keep decisions, open work, when-to-read notes; old plans grant no new approval.
+Compaction archives (`read_context_checkpoint`, older: `search_memory` in `context_checkpoints`; isolated runs stay isolated): keep decisions, open work, read triggers; old plans grant no approval.
 
 Artifacts: `create_artifact` (private; `type` from `list_artifact_types`, check README.md), `publish_artifact_version` (changes only: `edits`, `files[].from`), `share_artifact`, `clone_artifact`, `add_artifact_member`. On "<link> add these things to the artifact: ..." call `get_artifact` and follow `next`: owner/editor publish beside live (`publish: false`, `base_version`, give `page_url`), live only on "and update current version"; others clone. Sites: `publish_site`, `share_site`, `invite_to_site`, `get_site_usage` (sponsor/visitor pays within caps; `then: stop` covers signed-in visitors). One link per object (`url`: `/sites/<id>`, `/artifacts/<id>`): owner/invitees always, anyone while sharing is on (page only, never versions/files/history; live files stay reachable; copies hold all). Details: https://docs.flymy.ai/agents/guides/artifacts
 
