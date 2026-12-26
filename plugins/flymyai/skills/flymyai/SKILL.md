@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.28.0"
+  version: "2.29.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.28.0 (2026-12-25). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.29.0 (2026-12-26). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -209,7 +209,7 @@ Delegates to helpers. `projects_save` saves version, helpers first; on `contract
 Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
 Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`); compact schema: `apps_catalog(section="index"|<group>|<id>)`. CPU (`stack-{node,python,static}@1`): `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` (`files:` ~64 KiB, `readiness:{http:/ping}` `204`->`200`; `gpu:{classes:[...],count:1}`). `power.policy` (`manual|on_request|scheduled|always_on`, $0/h parked); `projects_{start,stop}(resource=...)`, `projects_resource_power(mode=always_on|auto|always_off)`, `health/?fields=runtime`; `503 resource_warming` has `phase` & `lease`.
-Sandboxes (`flymy/sandbox@1.2.0`; `sandbox_*` = REST/`calls`, not MCP tools): `size` `micro` (1 vCPU)|`small`|`default`|`large`|`xlarge` (16, KVM), `gpu_count`, `from_snapshot`, `ttl_seconds` 60-18000 (prepaid, rest refunded on stop), 4 at once; no growth past `size`; commands <=300 s, >4 min `detached:true`; `429`/`failed` = retry later: https://docs.flymy.ai/agents/guides/sandboxes. App Storage takes `application/octet-stream` and NFC Unicode paths.
+Sandboxes (`flymy/sandbox@1.2.0`; MCP `sandbox_{create,status,command,read_file,write_file,stop}`, rest REST): `size` `micro`|`small`|`default`|`large`|`xlarge` (KVM), `gpu_count`, `ttl_seconds` 60-18000 (unused refunded), 4 max; >4 min `detached:true`: https://docs.flymy.ai/agents/guides/sandboxes. Async builds: `apps_source_build`/`apps_source_build_status`. Storage: `application/octet-stream`, NFC paths.
 Zero-YAML: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask only wake policy, guest pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
 
