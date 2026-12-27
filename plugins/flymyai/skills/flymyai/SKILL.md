@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.29.1"
+  version: "2.30.0"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.29.1 (2026-12-26). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.30.0 (2026-12-27). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -205,11 +205,11 @@ Use `subagent_limits` on `run_agent`/`run_frozen` for budget, concurrency (`max_
 
 `projects_create` applies `plan_token` with `brief`/`model`/`effort` (`list_agent_models` `effort_options`; omit empty; re-plan if changed). `template=empty` without brief saves model/effort only. Brief: 65,536 UTF-8 bytes max, positive balance. Continue returned `agent`/`chat`, never resend brief; retry same request + `operation_key`.
 Clone: `template=app:<owner>/<app>` or **Clone** (private resources/budget; no data/chats/connections). `projects_share` publishes; `projects_copy` copies link or `official` template (`setup.chat`; public copy brings versions, files, `examples/`, no schedules).
-Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_{plan,apply,status}` & `projects_{start,stop}` take `environment` (`prod`|`preview`). Versions: `projects_{versions,version_get,environments,preview,promote}` (24h preview). Edge sites & DBs: `https://sites.flymyai.net/<site_id>/` (indexable, no iframe); custom domains `/sites/<id>/domains/` + `/verify/`; builds `/apps/sources/<id>/build/`; Neon/Upstash `/apps/databases/provision/`. Guide: https://docs.flymy.ai/agents/guides/edge-sites-and-failover. Inspect: `projects_{list,get,health,logs,traces,trace_get,errors}` (REST `/projects/<id>/logs|traces/`); `projects_{rename,set_budget,delete}` (confirm).
+Delegates to helpers. `projects_save` saves version, helpers first; on `contract_required` ask inputs/outputs (`suggestions`; null = none). `apps_{plan,apply,status}` & `projects_{start,stop}` take `environment` (`prod`|`preview`). Versions: `projects_{versions,version_get,environments,preview,promote}` (24h preview). Edge sites & DBs: `sites.flymyai.net/<id>/` (instant purge, standalone `flymy-site.js`); domains `{connect,remove}_site_domain`; builds `/apps/sources/<id>/build/` (`build_env`); DBs `/apps/databases/provision/`. Guide: https://docs.flymy.ai/agents/guides/edge-sites-and-failover. Inspect: `projects_{list,get,health,logs,traces,trace_get,errors}` (REST `/projects/<id>/logs|traces/`); `projects_{rename,set_budget,delete}` (confirm).
 Site SDK: `flymy.callWithMeta(name, input)` -> `traceId` (`error.traceId` on reject); `flymy.resourceStatus`/`flymy.wake` for GPU routes; `flymy.connect(route)` for private vLLM SSE (`stream: sse` + `relay`); `Accept: text/event-stream` SSE on `embedded-agent@^1` routes (`Idempotency-Key` reconnect, `X-Flymy-Trace-Id`). HTTP routes: `max_request_kb` (1-1024, default 64). Model routes (`page_call:model`, `server_call:model`): `audio_data_url` (WAV/MP3/OGG/WebM), `thinking_level` (`low`/`medium`/`high`); servers call `elevenlabs.speech_to_text`.
 Flow (`kind: Flow`, `flymy/code@1`): `apps_plan`/`apps_apply` (`ack_required` URL); manual/cron/webhook/poll triggers; `requires: [route_alias]`, `limits.resource_wait_seconds`, cron `prewarm_seconds`, `environment: "preview"` on `flow_*`/`execution*`.
 Compute (Beta, 0% markup): `compute_{catalog,plan,apply,list,get,logs,stop}` (`rented-server@1.11`, `site-bridge@1.3`); compact schema: `apps_catalog(section="index"|<group>|<id>)`. CPU (`stack-{node,python,static}@1`): `size:` (`shared-cpu-1x-256mb`..`performance-2x-16384mb`), `idle_stop`, secrets, storage. GPU broker (`placement:{backend:broker}`): `stack-vllm@1` & private `stack-pytorch@1` (`files:` ~64 KiB, `readiness:{http:/ping}` `204`->`200`; `gpu:{classes:[...],count:1}`). `power.policy` (`manual|on_request|scheduled|always_on`, $0/h parked); `projects_{start,stop}(resource=...)`, `projects_resource_power(mode=always_on|auto|always_off)`, `health/?fields=runtime`; `503 resource_warming` has `phase` & `lease`.
-Sandboxes (`flymy/sandbox@1.2.0`; MCP `sandbox_{create,status,command,read_file,write_file,stop}`, rest REST): `size` `micro`|`small`|`default`|`large`|`xlarge` (KVM), `gpu_count`, `ttl_seconds` 60-18000 (unused refunded), 4 max; >4 min `detached:true`: https://docs.flymy.ai/agents/guides/sandboxes. Async builds: `apps_source_build`/`apps_source_build_status`. Storage: `application/octet-stream`, NFC paths.
+Sandboxes (`flymy/sandbox@1.2.0`; MCP `sandbox_{create,status,command,read_file,write_file,stop}`, rest REST): `size` `micro`|`small`|`default`|`large`|`xlarge` (KVM), `gpu_count`, `ttl_seconds` 60-18000 (unused refunded), 4 max (`small`+: 1 before a top-up); >4 min `detached:true`: https://docs.flymy.ai/agents/guides/sandboxes. Async builds: `apps_source_build`/`apps_source_build_status`. Storage: `application/octet-stream`, NFC paths.
 Zero-YAML: auto-fill CPU/GPU tier/TTL (`compute_catalog`), `max_request_kb`, `idle_stop`, Flow `requires`, `preview` first; ask only wake policy, guest pay vs sponsor cap, cron pre-warm.
 Guides: https://docs.flymy.ai/agents/guides/projects | https://docs.flymy.ai/agents/guides/custom-ai-pipelines
 
