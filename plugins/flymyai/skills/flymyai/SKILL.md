@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.30.0"
+  version: "2.31.1"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.30.0 (2026-12-27). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.31.1 (2026-12-28). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -194,8 +194,9 @@ A freeze becomes live. `save_instruction_version` saves edited `instruction_md` 
 
 Owner freeze REST: `POST /api/v1/agents/compilations/{id}/run-instruction/` with `Idempotency-Key`; poll `/executions/{id}/status/?since=`. Customers use deployments below. SDK `AgentClient` authors/runs/freezes; `client.compilations` manages versions; scheduling is REST/MCP.
 
-## Native events
-`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts Live version on Granola or Telegram Bot events (`triggers_v1_catalog`; Granola needs `scopes`). Read `source.status`; `triggers_v1_activate` recovers; `projects_get` lists `triggers`. Payload: `trigger.webhook`. https://docs.flymy.ai/agents/guides/native-events
+## Native events, People, Approvals & Brain Memory
+`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts Live version on any of 18 native event/chat channels (`triggers_v1_catalog`: Granola, Telegram, Slack, Teams, Google Chat, Discord, Twilio, Webex, LINE, Feishu, Rocket.Chat, DingTalk, Mattermost, Zulip, VK, Yandex Messenger, Zalo, LINE WORKS). Payload: `trigger.webhook` (`message`, `person`).
+People links (`/link/<token>`, `/api/v1/people/`), tool approval policies & grants (`https://app.flymy.ai/account`, `/api/v1/agents/approvals/`), owner skills (`/api/v1/agents/skills/`), and isolated `person`/`space` memory with bounded auto-recall: https://docs.flymy.ai/agents/guides/personal-company-brain
 
 ## Subagents - a lead runs your other agents
 
