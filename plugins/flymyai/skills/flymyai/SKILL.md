@@ -2,12 +2,12 @@
 name: flymyai
 description: Use for FlyMyAI/flymy.ai to generate media, call connected accounts, get web data, run or schedule agents.
 metadata:
-  version: "2.31.1"
+  version: "2.31.2"
 ---
 
 # FlyMyAI - assistant operating guide
 
-Platform version: Headless Cloud 2.31.1 (2026-12-28). https://flymy.ai/changelog.md,
+Platform version: Headless Cloud 2.31.2 (2026-12-29). https://flymy.ai/changelog.md,
 https://flymy.ai/changelog.json. On connection/news: `whats_new(since=last_seen_version)`;
 a newer `current_version` than this file's: re-read the guide, replace this copy.
 
@@ -27,7 +27,7 @@ Without FlyMyAI tools, never claim success, invent tools or substitute native sh
 
 Key clients use `FLYMYAI_MCP_URL` + `X-API-Key` (or Bearer) from a secret manager, never pasted in chat; no browser: device code login. Without MCP, use REST only with authenticated `FLYMYAI_AGENTS_API_ROOT` (`https://backend.flymy.ai/api/v1/agents`); else report preflight blocked. A release-candidate run must use an explicit candidate release contract, MCP, skill, and Agents API roots and must never fall back to production.
 
-Discover services/models with `search_tools`/`list_*` first. Discovery is not success. Guides: https://flymy.ai/use-cases/ | MCPs: https://flymy.ai/mcp/
+Discover services/models with `search_tools`/`list_*` first. Guides: https://flymy.ai/use-cases/ | MCPs: https://flymy.ai/mcp/
 
 ## Build a project
 
@@ -61,7 +61,7 @@ Discover services/models with `search_tools`/`list_*` first. Discovery is not su
 1. `search_tools` takes plain English and `limit` (1-20, default 8). English is fastest. Send 1-6 ordered `queries` in any language. Name each step's service, e.g. Google Sheets. Translated queries and steps carry `query_en`.
 2. Find GitHub actions to read or comment on an issue. Use `related` for next actions (Tavily Extract reads a result URL) and `include_schemas` for inputs. Read `ready`, `access` and the description. Never download the full catalog. For missing or truncated inputs pass `runtime_name` to `get_tool_schemas`. On `not_found`, use the agent runtime or stop.
 3. For `execute_tool` pass the row's `module` as `tool`, exact `action`, `arguments` matching `request_schema` and a caller-owned stable `operation_key`. Omit `connection_id` while one eligible connection is unambiguous. Reads can use a ready default. With several accounts, ask which to use before a write. On `account_required`, pass the chosen public UUID as `connection_id`. Never probe writes with empty or guessed arguments. Run OAuth/Composio actions inside an agent.
-4. For setup, pass the slug to `add_tool`. It returns the connection or a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. Then call `list_configured_tools`, match `public_id` and `alias`, and check `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
+4. For setup, pass the slug to `add_tool`. It returns the connection or a hosted `https://app.flymy.ai/mcp-configs#<slug>?connection_id=<public UUID>` link. Then in `list_configured_tools` match `public_id` and `alias`, check `is_configured`, `connection_status`, `connection_status_reason`, `connection_status_valid_until`, and `connect_url`. Do not invent a `setup_url` response field.
 5. To revoke exactly one connection, call `delete_tool` with its numeric `id` (REST: `DELETE /api/v1/agents/tools/{id}/`); sibling connections of the same toolkit keep working.
 
 Prefer ready tools in good 7-day `health`. Quote `price` before a paid call.
@@ -164,11 +164,11 @@ run_model({"endpoint_id":"flymyai/nano-banana","input":{"prompt":"A blue circle"
 
 `recommend_model` takes any language and returns summary cards (`limit` 1-25, default 5; `offset`, `category`, `max_price_usd`; `detail:"full"`). Use `get_model_schema`, `get_pricing`, `prepare_file_upload` (out-of-band media/VLM/ZIP uploads; `files_tree` pages by 50, `download_file` defaults to `metadata`), `flymyai_models`, `list_media_models` or `GET https://backend.flymy.ai/api/v1/demo/catalog/` (no key). `analyze_media`: image, video, audio. Categories include `image-to-3d`, `text-to-3d`, `3d-rigging`, `3d-retexture`, `music`, `sound-effects`; `url`s expire in 15 min (`url_expires_at`).
 
-Chat models (`chat`) answer via `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`: `stream`, `tools`/`tool_choice`, `max_tokens`, `fallback_models`/`X-FlyMy-Fallback-Models` up to 3 backups -> `X-FlyMy-Model-Used`, real `finish_reason`, `thought_signature`, `401`/`402`/`404`; Vercel AI SDK: `maxRetries: 0`). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
+Chat models (`chat`) answer via `run_model` (`prompt`/`messages`) and Chat Completions (`https://api.flymy.ai/api/v1/<endpoint_id>/openai/v1`: `stream`, `tools`/`tool_choice`, `fallback_models`/`X-FlyMy-Fallback-Models` up to 3 backups -> `X-FlyMy-Model-Used`, `finish_reason`, `thought_signature`, `401`/`402`/`404`; Vercel AI SDK: `maxRetries: 0`). Claude, GPT, Gemini (`flymyai/claude-haiku-5-5`) accept tools/caching there and via maker SDKs (`.../openai/v1` Responses, `.../anthropic`, `.../google`; backups: same maker), unstored, billed in `x-flymy-cost-usd`; no maker-run tools/files/batch/fast tiers. Guides: https://docs.flymy.ai/guides/ + claude-gpt-gemini, llm-openai-compat; `tools`: grok-4-7, deepseek-v4-1-flash, kimi-k3-1-pro, qwen-glm-hunyuan-mimo-muse
 
 Native models keep their schema via model-proxy (`https://backend.flymy.ai/api/v1/model-proxy/`: `catalog/?endpoint_id=<owner>/<name>` -> revision, `contracts/<rev>/` -> schema/price; POST `operations/` with `Idempotency-Key`, then GET). `flymyai/minimax-h3-ref2va`: 5/10 s video+audio from prompt + 1-12 refs (<=9 images, <=3 audio; upload `/api/v1/agents/files/`, pass `artifact`). `flymyai/deepseek-v4-1-flash-1017`: native chat (`tools`, explicit `max_tokens`), token-priced, non-streaming; `queued` waits without resending. Guide: https://docs.flymy.ai/api/model-proxy
 
-Model REST inputs are model-specific `multipart/form-data`, not JSON; read `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From `/predict/stream/`, concatenate `output_data.output` chunks and check body-level status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints. Python SDK returns base64 images; prefer URL/async outputs for large media: https://docs.flymy.ai/clients/python. Usage: `GET https://api.flymy.ai/api/v2/usage` (bounded range, lags 20+ s). Generation history: https://app.flymy.ai/generations (`GET /api/v1/generations/`, `/<request_id>/`), https://docs.flymy.ai/guides/generations-history.
+Model REST inputs are model-specific `multipart/form-data`, not JSON; read `https://api.flymy.ai/api/v1/<endpoint_id>/openapi.json` first. From `/predict/stream/`, concatenate `output_data.output` chunks and check body-level status even on HTTP 200: https://docs.flymy.ai/api/models-endpoints. Python SDK images are base64; large media by URL/async: https://docs.flymy.ai/clients/python. Usage: `GET https://api.flymy.ai/api/v2/usage` (bounded range, lags 20+ s). History: `GET /api/v1/generations/`, `/<request_id>/`, https://docs.flymy.ai/guides/generations-history.
 
 TypeSafe Jev 1.13 (Choice, Noul, Score): `typesafe_jev.decide` in agents or `make_typed_decision`. Guide: https://docs.flymy.ai/guides/typesafe-jev
 
@@ -184,7 +184,7 @@ run_agent({"agent_id":agent.uuid,"message":"Run the health check.",
 run_frozen({"compilation_id":frozen.id,"operation_key":"health-frozen-<uuid>"})
 ```
 
-Runs return `id`, `status`, `run_seq`, `subagent_limits`, `engine`. Poll `get_run` with `since` until `poll_complete=true`; 4 KiB previews (`result`, `error`, closing `reply`) carry `size_bytes`, `sha256`, `ref`; `deliverable` (`result`/`reply`/`none`) names the answer field. Read more via `read_run_result({"execution_id":run.id,"ref":page.result.ref})` (`reply.ref` too), advancing `offset=next_offset` until `complete=true`; verify `sha256`. Send first task as `run_agent.message` (part of idempotency identity). SDK `runs.append_message` retries with `idempotency_key`: https://docs.flymy.ai/agents/sdk/python#follow-up
+Runs return `id`, `status`, `run_seq`, `subagent_limits`, `engine`. Poll `get_run` with `since` until `poll_complete=true`; 4 KiB previews (`result`, `error`, closing `reply`) carry `size_bytes`, `sha256`, `ref`; `deliverable` (`result`/`reply`/`none`) names the answer field. Read more via `read_run_result({"execution_id":run.id,"ref":page.result.ref})` (`reply.ref` too), advancing `offset=next_offset` until `complete=true`; verify `sha256`. Send first task as `run_agent.message` (part of idempotency identity). SDK follow-ups: https://docs.flymy.ai/agents/sdk/python#follow-up
 
 Define `input_schema` + `{{ placeholders }}` in `user_prompt`; pass `variables` later. File inputs take public https, `client.files.upload(path).url` or `upload_file` links only. Freeze takes `execution_id` + optional `guidance` (<=20,000 chars); returns `compilation.id`, `instruction_md`, schemas, frozen test, integration code. Don't re-freeze a completed frozen test.
 
@@ -195,7 +195,7 @@ A freeze becomes live. `save_instruction_version` saves edited `instruction_md` 
 Owner freeze REST: `POST /api/v1/agents/compilations/{id}/run-instruction/` with `Idempotency-Key`; poll `/executions/{id}/status/?since=`. Customers use deployments below. SDK `AgentClient` authors/runs/freezes; `client.compilations` manages versions; scheduling is REST/MCP.
 
 ## Native events, People, Approvals & Brain Memory
-`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts Live version on any of 18 native event/chat channels (`triggers_v1_catalog`: Granola, Telegram, Slack, Teams, Google Chat, Discord, Twilio, Webex, LINE, Feishu, Rocket.Chat, DingTalk, Mattermost, Zulip, VK, Yandex Messenger, Zalo, LINE WORKS). Payload: `trigger.webhook` (`message`, `person`).
+`triggers_v1_subscribe(agent_id, connection_id, events, operation_key)` starts Live version on any of 18 native event/chat channels (`triggers_v1_catalog` lists them: Granola, Telegram, Slack, Teams, Discord and others). Payload: `trigger.webhook` (`message`, `person`).
 People links (`/link/<token>`, `/api/v1/people/`), tool approval policies & grants (`https://app.flymy.ai/account`, `/api/v1/agents/approvals/`), owner skills (`/api/v1/agents/skills/`), and isolated `person`/`space` memory with bounded auto-recall: https://docs.flymy.ai/agents/guides/personal-company-brain
 
 ## Subagents - a lead runs your other agents
@@ -222,7 +222,7 @@ Artifacts: `create_artifact` (private; `type` from `list_artifact_types`, check 
 
 ## Templates
 On request only: `set_agent_public` (`preview`: auto or `update_agent`). Fork/adapt/freeze: `copy_agent` (lead brings subagents). Media: https://flymy.ai/media | https://docs.flymy.ai/agents/guides/media-templates
-- FlyMy Remix (https://app.flymy.ai/templates/flymy-jitsu, no sign-in, `?mode=build`, REST `/api/v1/agents/jitsu/runs/`): recast people (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 4-30 s) -> My generations + All files.
+- FlyMy Remix (https://app.flymy.ai/templates/flymy-jitsu, no sign-in, `?mode=build`, REST `/api/v1/agents/jitsu/runs/`): recast people (library or MP4/MOV + 1-4 photos; Light MAGI-2, Medium HappyWan, Extra Seedance 2.5 4-30 s).
 Briefs: https://flymy.ai/templates/ - `template.txt`; own connections, 0% markup; pick scope+budget first. PromptLinks: site in, link targets out. Akta: https://flymy.ai/vc/ - review first.
 
 ## Embedded and resale - one builder key, no end-user keys
@@ -284,9 +284,9 @@ Never print/read credentials or env (`env`, `printenv`, `echo $KEY`); reference 
 - REST replays return the same execution for 2 days; later reuse can create a new one, concurrent replay can return 409.
 - `freeze_agent`, deployment creation, and `connect-session` have no replay key: record audit label + request before dispatch, persist returned IDs, reconcile lost responses via bounded reads, never clone.
 
-Invalid API keys fail at MCP init with 401 before a session opens. Create a key or sign in with OAuth. Headless OAuth auth codes last 5 min, single-use, PKCE-bound.
+Invalid API keys fail at MCP init with 401: create a key or sign in with OAuth. Headless OAuth codes last 5 min, single-use, PKCE-bound.
 
-403 = key/balance (Agents also 402); read body. Direct tool calls (`execute_tool`, REST, compiled/scheduled) bill like agent runs; empty balance -> 402 `insufficient_balance` (`shortfall_usd`, `top_up_url`); `create_top_up_link` (whole dollars) makes a checkout link, never pay yourself. 404 = inaccessible ID, 409 = idempotency/state conflict, 400 = validation, 5xx retryable only when safe. Avoid account-wide lists, bound concurrency/timeouts, cap files before decode. On doc/live conflict: one bounded read-only probe and report. Report bugs/gaps once via `send_feedback` (no secrets/PII).
+403 = key/balance (Agents also 402); read body. Tool calls (`execute_tool`, REST, compiled/scheduled) bill like agent runs; empty balance -> 402 `insufficient_balance` (`shortfall_usd`, `top_up_url`); `create_top_up_link` (whole dollars) makes a checkout link, never pay yourself. 404 = inaccessible ID, 409 = idempotency/state conflict, 400 = validation, 5xx retryable only when safe. Avoid account-wide lists, bound concurrency/timeouts, cap files before decode. Doc/live conflict: one read-only probe, report. Report gaps once via `send_feedback` (no secrets/PII).
 
 ## Install and update
 Claude Code plugin: `/plugin marketplace add FlyMyAI/claude-plugins`, `/plugin install flymyai@flymyai`. Or save as `~/.claude/skills/flymyai/SKILL.md` or `AGENTS.md` (Codex/Cursor read it; Claude Code/Gemini CLI read `CLAUDE.md`/`GEMINI.md` with `@AGENTS.md`).
